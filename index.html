@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="zentara">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-TIN — Cổng Thông Tin & Hệ Sinh Thái Truyền Thông Sinh Viên</title>
+
+  <!-- Google Fonts: Be Vietnam Pro & Space Mono hỗ trợ tiếng Việt và tiếng Hàn sắc nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — DUY NHẤT 2 THEME: ZENTARA STUDIO & SAKURA DREAM
+       ========================================================================== */
+    :root {
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --ease-redsun: cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: all 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* THEME 1: ZENTARA STUDIO (Mặc định) — Trắng tinh khiết + Xanh điện ảnh */
+    [data-theme="zentara"] {
+      --bg-page: #FFFFFF;
+      --bg-elevated: #FFFFFF;
+      --bg-card: #F6F8FC;
+      --bg-card-hover: #EDF2FA;
+      --bg-header: rgba(255, 255, 255, 0.86);
+      --bg-header-scrolled: rgba(255, 255, 255, 0.96);
+      --bg-input: #F3F6FB;
+      --border-subtle: #E6ECF5;
+      --border-strong: #155EEF;
+      --text-primary: #0B1220;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-primary: #155EEF;
+      --accent-secondary: #061A4D;
+      --accent-highlight: #4B8BFF;
+      --accent-text: #FFFFFF;
+      --badge-bg: #EBF2FF;
+      --badge-text: #155EEF;
+      --shadow-card: 0 12px 32px -18px rgba(11, 25, 68, 0.12);
+      --shadow-card-hover: 0 22px 44px -20px rgba(21, 94, 239, 0.18);
+      --spotlight-color: rgba(21, 94, 239, 0.1);
+      --radius-card: 24px;
+      --radius-btn: 9999px;
+      --dock-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    /* THEME 2: SAKURA DREAM — Pastel hồng phớt dịu + Mận tím sâu */
+    [data-theme="sakura"] {
+      --bg-page: #FFF5F8;
+      --bg-elevated: #FFFFFF;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-card-hover: #FFFFFF;
+      --bg-header: rgba(255, 245, 248, 0.86);
+      --bg-header-scrolled: rgba(255, 245, 248, 0.96);
+      --bg-input: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(236, 72, 153, 0.22);
+      --border-strong: #EC4899;
+      --text-primary: #3B1E32;
+      --text-secondary: #6B415C;
+      --text-muted: #9D718D;
+      --accent-primary: #EC4899;
+      --accent-secondary: #8B5CF6;
+      --accent-highlight: #FBCFE8;
+      --accent-text: #FFFFFF;
+      --badge-bg: #FCE7F3;
+      --badge-text: #BE185D;
+      --shadow-card: 0 16px 36px -18px rgba(236, 72, 153, 0.18);
+      --shadow-card-hover: 0 24px 48px -20px rgba(236, 72, 153, 0.26);
+      --spotlight-color: rgba(236, 72, 153, 0.12);
+      --radius-card: 28px;
+      --radius-btn: 9999px;
+      --dock-bg: rgba(255, 245, 248, 0.88);
+    }
+
+    /* ==========================================================================
+       2. BASE STYLES & BỀ MẶT SẠCH SẼ CHO 2 THEME
+       ========================================================================== */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-family: var(--font-sans); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.4s var(--ease-redsun), color 0.35s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Nền pastel dịu nhẹ riêng cho Sakura Dream */
+    [data-theme="sakura"] body {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(251, 207, 232, 0.65) 0%, transparent 46%),
+        radial-gradient(circle at 86% 22%, rgba(221, 214, 254, 0.58) 0%, transparent 48%),
+        #FFF5F8;
+      background-attachment: fixed;
+    }
+
+    /* Pill Navigation trên Desktop */
+    .desktop-nav-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 6px;
+      border-radius: 9999px;
+    }
+
+    /* Hero & Accent Panels: Zentara Studio */
+    [data-theme="zentara"] .zentara-hero-bg {
+      background:
+        radial-gradient(ellipse 68% 88% at 78% 12%, rgba(90, 162, 255, 0.88) 0%, rgba(21, 94, 239, 0.72) 38%, transparent 72%),
+        radial-gradient(ellipse 62% 75% at 54% 58%, rgba(21, 94, 239, 0.95) 0%, rgba(6, 29, 89, 0.72) 46%, transparent 76%),
+        linear-gradient(128deg, #02081F 0%, #061D59 38%, #155EEF 72%, #5AA2FF 100%);
+    }
+
+    [data-theme="zentara"] .zentara-accent-panel {
+      background: linear-gradient(160deg, #1A62F5 0%, #104AD8 100%);
+    }
+
+    [data-theme="zentara"] .zentara-fluted-panel {
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.03) 14px,
+          rgba(3, 18, 68, 0.36) 28px,
+          rgba(59, 130, 246, 0.16) 40px
+        ),
+        radial-gradient(circle at 68% 52%, rgba(96, 165, 250, 0.55) 0%, rgba(21, 94, 239, 0.9) 48%, #072275 100%);
+    }
+
+    /* Hero & Accent Panels: Sakura Dream */
+    [data-theme="sakura"] .zentara-hero-bg {
+      background:
+        radial-gradient(ellipse 68% 86% at 80% 14%, rgba(236, 72, 153, 0.76) 0%, rgba(147, 51, 234, 0.52) 42%, transparent 74%),
+        radial-gradient(ellipse 60% 74% at 46% 62%, rgba(219, 39, 119, 0.85) 0%, rgba(112, 26, 92, 0.72) 48%, transparent 76%),
+        linear-gradient(128deg, #25092B 0%, #701A5C 40%, #DB2777 74%, #9333EA 100%);
+    }
+
+    [data-theme="sakura"] .zentara-accent-panel {
+      background: linear-gradient(155deg, #701A5C 0%, #DB2777 56%, #9333EA 100%);
+    }
+
+    [data-theme="sakura"] .zentara-fluted-panel {
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.03) 14px,
+          rgba(37, 9, 43, 0.42) 28px,
+          rgba(244, 114, 182, 0.18) 40px
+        ),
+        radial-gradient(circle at 68% 52%, rgba(244, 114, 182, 0.55) 0%, rgba(219, 39, 119, 0.88) 48%, #4A1044 100%);
+    }
+
+    .zentara-glass-chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Thẻ phẳng sạch sẽ */
+    .surface-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .surface-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-4px);
+    }
+
+    .surface-static {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .section-heading { letter-spacing: -0.028em; }
+
+    /* ==========================================================================
+       3. BỘ CHUYỂN ĐỔI 2 THEME — SEGMENTED PILL VỚI CON TRƯỢT MƯỢT
+       ========================================================================== */
+    .theme-segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      user-select: none;
+    }
+
+    .theme-segmented-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      border-radius: 9999px;
+      background: var(--bg-elevated);
+      box-shadow: 0 2px 8px rgba(11, 18, 32, 0.1);
+      transition: transform 0.38s var(--ease-redsun);
+      z-index: 0;
+    }
+
+    [data-theme="sakura"] .theme-segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    .theme-segmented-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: color 0.25s ease;
+      cursor: pointer;
+    }
+
+    .theme-segmented-btn.is-active {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. FLOATING SOCIAL SHORTCUT DOCK (DESKTOP CẠNH PHẢI)
+       ========================================================================== */
+    .social-dock {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 45;
+      background: var(--dock-bg);
+      border: 1.5px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-card);
+      border-radius: 9999px;
+      padding: 8px 6px;
+    }
+
+    .social-dock-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.28s var(--ease-redsun);
+    }
+
+    .social-dock-btn:hover {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      transform: scale(1.1);
+    }
+
+    .social-dock-tooltip {
+      position: absolute;
+      right: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      opacity: 0;
+      visibility: hidden;
+      white-space: nowrap;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: all 0.22s var(--ease-redsun);
+      pointer-events: none;
+    }
+
+    .social-dock-btn:hover .social-dock-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* ==========================================================================
+       5. HỆ THỐNG ANIMATION PHONG CÁCH REDSUN WEBFLOW
+       ========================================================================== */
+    #scrollProgressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 60;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--accent-secondary), var(--accent-primary), var(--accent-highlight));
+      transition: background 0.4s ease;
+    }
+
+    #siteHeader {
+      background: var(--bg-header);
+      border-color: var(--border-subtle);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    #siteHeader .header-inner {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      transition: padding 0.35s var(--ease-redsun);
+    }
+
+    #siteHeader.is-scrolled {
+      background: var(--bg-header-scrolled);
+      box-shadow: 0 10px 30px -18px rgba(11, 18, 32, 0.18);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    #siteHeader.is-scrolled .header-inner {
+      padding-top: 9px;
+      padding-bottom: 9px;
+    }
+
+    /* Hero Light Beam & Floating Cards */
+    .zentara-light-beam {
+      background: linear-gradient(115deg,
+        transparent 24%,
+        rgba(255, 255, 255, 0.14) 36%,
+        rgba(255, 255, 255, 0.42) 41%,
+        rgba(255, 255, 255, 0.68) 43%,
+        rgba(255, 255, 255, 0.16) 48%,
+        transparent 62%);
+      filter: blur(10px);
+      transform: rotate(-16deg) scale(1.25);
+      animation: rsBeamDrift 11s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes rsBeamDrift {
+      0%   { transform: rotate(-16deg) scale(1.22) translate3d(-4%, -2%, 0); opacity: 0.72; }
+      50%  { transform: rotate(-14deg) scale(1.28) translate3d(3%, 2%, 0); opacity: 0.96; }
+      100% { transform: rotate(-17deg) scale(1.24) translate3d(-2%, 3%, 0); opacity: 0.8; }
+    }
+
+    .rs-hero-item {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      filter: blur(6px);
+      animation: rsHeroIn 0.85s var(--ease-redsun) forwards;
+      animation-delay: var(--rs-delay, 0ms);
+    }
+
+    @keyframes rsHeroIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .rs-float-1 { animation: rsFloatY 5s ease-in-out infinite; }
+    .rs-float-2 { animation: rsFloatY 6.4s ease-in-out infinite 0.6s; }
+    .rs-float-3 { animation: rsFloatY 4.8s ease-in-out infinite 1.2s; }
+
+    @keyframes rsFloatY {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-7px); }
+    }
+
+    .rs-bar {
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      animation: rsBarGrow 0.7s var(--ease-redsun) forwards;
+      animation-delay: calc(460ms + var(--bar-i, 0) * 90ms);
+    }
+
+    @keyframes rsBarGrow {
+      to { transform: scaleY(1); }
+    }
+
+    /* Scroll-Triggered Blur-Up & 3D Perspective Reveals */
+    .rs-reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+      filter: blur(6px);
+      transition:
+        opacity 0.75s var(--ease-redsun),
+        transform 0.85s var(--ease-redsun),
+        filter 0.75s var(--ease-redsun);
+      transition-delay: var(--rs-delay, 0ms);
+      will-change: opacity, transform, filter;
+    }
+
+    .rs-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .rs-reveal-3d {
+      opacity: 0;
+      transform: perspective(1200px) rotateX(9deg) translateY(38px) scale(0.96);
+      transform-origin: center top;
+      transition:
+        opacity 0.85s var(--ease-redsun),
+        transform 0.95s var(--ease-redsun);
+      transition-delay: var(--rs-delay, 0ms);
+      will-change: opacity, transform;
+    }
+
+    .rs-reveal-3d.is-visible {
+      opacity: 1;
+      transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
+    }
+
+    /* Infinite Partner Logo Marquee */
+    .rs-marquee-wrap {
+      position: relative;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .rs-marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 16px;
+      animation: rsMarquee 32s linear infinite;
+    }
+
+    .rs-marquee-wrap:hover .rs-marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes rsMarquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Uniform Partner Logo Card */
+    .partner-logo-card {
+      width: 210px;
+      height: 74px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      box-shadow: 0 8px 22px -14px rgba(11, 18, 32, 0.14);
+      transition: transform 0.3s var(--ease-redsun), border-color 0.25s ease, box-shadow 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .partner-logo-card:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: var(--accent-primary);
+      box-shadow: 0 14px 28px -14px rgba(21, 94, 239, 0.22);
+    }
+
+    .partner-logo-img {
+      max-height: 44px;
+      max-width: 165px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .partner-logo-img.is-round {
+      max-height: 54px;
+    }
+
+    .partner-logo-img.is-black-filter {
+      filter: brightness(0) saturate(100%);
+    }
+
+    /* Cursor-Tracking Spotlight & Micro-3D Tilt */
+    .rs-tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .rs-tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        320px circle at var(--mx, 50%) var(--my, 50%),
+        var(--spotlight-color),
+        transparent 70%
+      );
+      transition: opacity 0.35s ease;
+      z-index: 2;
+    }
+
+    .rs-tilt-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Kinetic Clean Buttons */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--accent-primary);
+      color: var(--accent-text);
+      border-radius: var(--radius-btn);
+      transition: var(--transition-smooth);
+      font-weight: 700;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      transition: left 0.65s var(--ease-redsun);
+      pointer-events: none;
+    }
+
+    .btn-primary:hover::before {
+      left: 140%;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px var(--accent-primary);
+    }
+
+    .btn-outline {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-btn);
+      transition: var(--transition-smooth);
+      font-weight: 600;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .rs-arrow-glide {
+      transition: transform 0.3s var(--ease-redsun);
+    }
+    .btn-primary:hover .rs-arrow-glide,
+    .group:hover .rs-arrow-glide {
+      transform: translate(2px, -2px);
+    }
+
+    /* Zero-Flicker In-Place Morph */
+    .rs-panel-morph {
+      animation: rsPanelMorph 0.42s var(--ease-redsun) forwards;
+    }
+
+    @keyframes rsPanelMorph {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Dropdown & Page Enter */
+    .nav-dropdown-panel {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.24s var(--ease-redsun);
+    }
+    .nav-dropdown:hover .nav-dropdown-panel,
+    .nav-dropdown:focus-within .nav-dropdown-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .page-enter {
+      animation: pageFadeIn 0.4s var(--ease-redsun) forwards;
+    }
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    .sitemap-link { display: inline-block; padding: 3px 0; transition: transform 0.24s var(--ease-redsun), color 0.2s ease; }
+    .sitemap-link:hover { transform: translateX(5px); color: var(--accent-primary); }
+    .footer-wordmark { font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; font-size: clamp(2.8rem, 9vw, 6.2rem); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 9999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .rs-reveal, .rs-reveal-3d, .rs-hero-item {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      .rs-bar { transform: scaleY(1) !important; }
+      .rs-marquee-track { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- THANH TIẾN TRÌNH CUỘN TRÊN ĐỈNH MÀN HÌNH -->
+  <div id="scrollProgressBar" aria-hidden="true"></div>
+
+  <!-- FLOATING SOCIAL SHORTCUT DOCK (DESKTOP CẠNH PHẢI) -->
+  <aside id="floatingSocialDock" class="social-dock hidden xl:flex flex-col gap-2" aria-label="Phím tắt mạng xã hội K-TIN"></aside>
+
+  <!-- ========================================================================
+       HEADER CỐ ĐỊNH + MENU ĐA CẤP + TÌM KIẾM NHANH + CHUYỂN ĐỔI 2 THEME
+       ======================================================================== -->
+  <header id="siteHeader" class="fixed top-0 left-0 right-0 z-50 border-b">
+    <div class="header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+
+      <!-- Logo K-TIN -->
+      <a href="#home" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-white shadow-md transition-transform duration-300 group-hover:scale-105"
+             style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));">
+          <span class="text-sm font-extrabold tracking-tighter">KT</span>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-base sm:text-lg font-extrabold tracking-tight">K-TIN</span>
+          <span class="block text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase" style="color: var(--text-muted);">Truyền thông Sinh viên • ĐH Silla</span>
+        </div>
+      </a>
+
+      <!-- Điều hướng Desktop -->
+      <nav class="hidden lg:flex items-center gap-1 desktop-nav-pill" aria-label="Điều hướng chính">
+        <a href="#home" data-nav="home" class="nav-link px-3.5 py-2 rounded-full text-sm font-medium transition-all">
+          Trang chủ
+        </a>
+
+        <!-- Dropdown ABOUT -->
+        <div class="relative nav-dropdown">
+          <a href="#about/board" data-nav="about" class="nav-link px-3.5 py-2 rounded-full text-sm font-medium inline-flex items-center gap-1 transition-all">
+            <span>About</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 opacity-75"></i>
+          </a>
+          <div class="nav-dropdown-panel absolute left-0 top-full pt-2.5 w-64 z-50">
+            <div class="surface-static p-2 shadow-2xl" style="background: var(--bg-elevated);">
+              <a href="#about/board" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-black/5">
+                <i data-lucide="users" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i>
+                <div>
+                  <div class="font-bold">Ban điều hành</div>
+                  <div class="text-xs" style="color: var(--text-muted);">Tầng 1 • Ban Điều hành & Định hướng</div>
+                </div>
+              </a>
+              <a href="#about/mission" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-black/5">
+                <i data-lucide="target" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i>
+                <div>
+                  <div class="font-bold">Mục tiêu & Điều lệ</div>
+                  <div class="text-xs" style="color: var(--text-muted);">Sứ mệnh, giá trị, quyền lợi & điều lệ</div>
+                </div>
+              </a>
+              <a href="#about/partners" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-colors hover:bg-black/5">
+                <i data-lucide="handshake" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i>
+                <div>
+                  <div class="font-bold">Partner</div>
+                  <div class="text-xs" style="color: var(--text-muted);">6 đối tác chiến lược tại ĐH Silla & Busan</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <a href="#departments" data-nav="departments" class="nav-link px-3.5 py-2 rounded-full text-sm font-medium transition-all">
+          Ban hoạt động
+        </a>
+        <a href="#news" data-nav="news" class="nav-link px-3.5 py-2 rounded-full text-sm font-medium transition-all">
+          Bảng tin
+        </a>
+        <a href="#contact" data-nav="contact" class="nav-link px-3.5 py-2 rounded-full text-sm font-medium transition-all">
+          Liên hệ
+        </a>
+      </nav>
+
+      <!-- Cụm phải: Nút Tìm kiếm nhanh + Bộ chuyển 2 Theme + Liên hệ + Mobile Menu -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openQuickSearch()"
+                class="inline-flex items-center gap-2 px-3 py-2 rounded-full border text-xs font-semibold transition-all hover:opacity-90"
+                style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);"
+                title="Tìm kiếm toàn trang (Phím / hoặc Ctrl+K)" aria-label="Mở tìm kiếm toàn trang">
+          <i data-lucide="search" class="w-3.5 h-3.5 shrink-0" style="color: var(--accent-primary);"></i>
+          <span class="hidden md:inline">Tìm kiếm...</span>
+          <kbd class="hidden md:inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold border"
+               style="border-color: var(--border-subtle); color: var(--text-muted); background: var(--bg-elevated); font-family: var(--font-mono);">/</kbd>
+        </button>
+
+        <!-- Segmented Pill 2 Theme (Zentara | Sakura) -->
+        <div class="theme-segmented" role="group" aria-label="Chuyển đổi phong cách giao diện">
+          <div class="theme-segmented-thumb" aria-hidden="true"></div>
+          <button type="button" data-theme-btn="zentara" onclick="setTheme('zentara', true)"
+                  class="theme-segmented-btn is-active" title="Phong cách Zentara Studio">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #155EEF;"></span>
+            <span class="hidden sm:inline">Zentara</span>
+          </button>
+          <button type="button" data-theme-btn="sakura" onclick="setTheme('sakura', true)"
+                  class="theme-segmented-btn" title="Phong cách Sakura Dream">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #EC4899;"></span>
+            <span class="hidden sm:inline">Sakura</span>
+          </button>
+        </div>
+
+        <a href="#contact" class="hidden xl:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold btn-primary">
+          <span>Liên hệ</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide"></i>
+        </a>
+
+        <button type="button" onclick="toggleMobileDrawer()"
+                class="lg:hidden p-2.5 rounded-xl border transition-colors"
+                style="background: var(--bg-input); border-color: var(--border-subtle);"
+                aria-label="Mở menu di động">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MOBILE DRAWER
+       ======================================================================== -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleMobileDrawer(true)" class="absolute inset-0 bg-black/55 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-80 max-w-[86vw] p-6 flex flex-col justify-between shadow-2xl border-l overflow-y-auto"
+           style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+      <div>
+        <div class="flex items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--border-subtle);">
+          <div>
+            <span class="font-extrabold text-lg block leading-none">K-TIN</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Truyền thông Sinh viên • ĐH Silla</span>
+          </div>
+          <button type="button" onclick="toggleMobileDrawer(true)" class="p-2 rounded-xl" style="background: var(--bg-input);" aria-label="Đóng menu">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleMobileDrawer(true); openQuickSearch();"
+                class="w-full mb-4 px-4 py-2.5 rounded-xl border flex items-center gap-2.5 text-sm font-semibold"
+                style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">
+          <i data-lucide="search" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+          <span>Tìm kiếm toàn trang...</span>
+        </button>
+
+        <div class="space-y-1">
+          <a href="#home" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-3 rounded-xl font-bold">
+            <i data-lucide="home" class="w-4 h-4" style="color: var(--accent-primary);"></i> Trang chủ
+          </a>
+          <div class="pt-2 pb-1 px-4 text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">About</div>
+          <a href="#about/board" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-2.5 pl-7 rounded-xl text-sm font-medium">
+            <i data-lucide="users" class="w-4 h-4 opacity-75"></i> Ban điều hành
+          </a>
+          <a href="#about/mission" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-2.5 pl-7 rounded-xl text-sm font-medium">
+            <i data-lucide="target" class="w-4 h-4 opacity-75"></i> Mục tiêu & Điều lệ
+          </a>
+          <a href="#about/partners" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-2.5 pl-7 rounded-xl text-sm font-medium">
+            <i data-lucide="handshake" class="w-4 h-4 opacity-75"></i> Partner
+          </a>
+          <div class="pt-2"></div>
+          <a href="#departments" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-3 rounded-xl font-bold">
+            <i data-lucide="layers" class="w-4 h-4" style="color: var(--accent-primary);"></i> Ban hoạt động (4 Ban + CTV)
+          </a>
+          <a href="#news" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-3 rounded-xl font-bold">
+            <i data-lucide="newspaper" class="w-4 h-4" style="color: var(--accent-primary);"></i> Bảng tin Silla
+          </a>
+          <a href="#contact" onclick="toggleMobileDrawer(true)" class="flex items-center gap-3 px-4 py-3 rounded-xl font-bold">
+            <i data-lucide="mail" class="w-4 h-4" style="color: var(--accent-primary);"></i> Liên hệ / Contact
+          </a>
+        </div>
+
+        <!-- Bộ chuyển đổi 2 Theme trong Mobile Drawer -->
+        <div class="mt-6 pt-5 border-t" style="border-color: var(--border-subtle);">
+          <div class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Phong cách giao diện</div>
+          <div class="theme-segmented w-full" role="group" aria-label="Chọn giao diện di động">
+            <div class="theme-segmented-thumb" aria-hidden="true"></div>
+            <button type="button" data-theme-btn="zentara" onclick="setTheme('zentara', true)" class="theme-segmented-btn is-active">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: #155EEF;"></span>
+              <span>Zentara</span>
+            </button>
+            <button type="button" data-theme-btn="sakura" onclick="setTheme('sakura', true)" class="theme-segmented-btn">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: #EC4899;"></span>
+              <span>Sakura</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 text-xs" style="color: var(--text-muted);">© 2026 K-TIN • Đại học Silla, Busan.</div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       KHUNG RENDER NỘI DUNG TỪNG TRANG ĐỘC LẬP
+       ======================================================================== -->
+  <main id="appRoot" class="pt-24 pb-16 min-h-[calc(100vh-84px)] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"></main>
+
+  <!-- ========================================================================
+       FOOTER SITEMAP 4 CỘT + 5 PHÍM TẮT MXH
+       ======================================================================== -->
+  <footer class="border-t mt-16" style="border-color: var(--border-subtle);" aria-labelledby="sitemapTitle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
+
+      <div class="footer-wordmark mb-12" aria-hidden="true">K-TIN</div>
+
+      <nav aria-label="Sơ đồ trang">
+        <h2 id="sitemapTitle" class="sr-only">Sơ đồ trang</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 text-sm" style="color: var(--text-secondary);">
+
+          <div>
+            <div class="font-bold mb-3" style="color: var(--text-primary);">Giới thiệu</div>
+            <ul class="space-y-1.5">
+              <li><a href="#home" class="sitemap-link">Trang chủ</a></li>
+              <li><a href="#about/board" class="sitemap-link">Ban điều hành</a></li>
+              <li><a href="#about/mission" class="sitemap-link">Mục tiêu &amp; Điều lệ</a></li>
+              <li><a href="#about/partners" class="sitemap-link">Partner</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-bold mb-3" style="color: var(--text-primary);">4 Ban Chuyên Môn</div>
+            <ul class="space-y-1.5">
+              <li><a href="#departments/tin-tuc" class="sitemap-link">Ban Tin tức &amp; Đời sống</a></li>
+              <li><a href="#departments/hoc-thuat" class="sitemap-link">Ban Học thuật &amp; Ngôn ngữ</a></li>
+              <li><a href="#departments/sang-tao" class="sitemap-link">Ban Sáng tạo &amp; Cộng đồng</a></li>
+              <li><a href="#departments/media-doi-ngoai" class="sitemap-link">Ban Media &amp; Đối ngoại</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="font-bold mb-3" style="color: var(--text-primary);">Thông tin</div>
+            <ul class="space-y-1.5">
+              <li><a href="#news" class="sitemap-link">Bảng tin Silla</a></li>
+              <li><a href="#contact" class="sitemap-link">Liên hệ</a></li>
+              <li><a href="#contact" class="sitemap-link">Đăng ký Cộng tác viên</a></li>
+            </ul>
+          </div>
+
+          <div class="col-span-2 lg:col-span-1">
+            <div class="font-bold mb-3" style="color: var(--text-primary);">Kết nối</div>
+            <ul class="space-y-1.5 mb-4">
+              <li><a href="mailto:contact@ktin.kr" class="sitemap-link">contact@ktin.kr</a></li>
+              <li style="color: var(--text-muted);">Đại học Silla, 140 Baegyang-daero 700beon-gil, Sasang-gu, Busan, Hàn Quốc</li>
+            </ul>
+            <!-- 5 Phím tắt MXH trong Footer -->
+            <div id="footerSocialLinks" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+        </div>
+      </nav>
+
+      <div class="mt-12 pt-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs" style="border-color: var(--border-subtle); color: var(--text-muted);">
+        <span>© 2026 K-TIN — Hệ sinh thái Truyền thông Sinh viên tại Đại học Silla, Busan.</span>
+        <a href="#home" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="inline-flex items-center gap-2 font-bold hover:underline" style="color: var(--text-primary);">
+          <span>Lên đầu trang</span>
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       QUICK SEARCH MODAL (SẠCH SẼ, ĐỒNG BỘ ZENTARA / SAKURA)
+       ======================================================================== -->
+  <div id="quickSearchModal" class="fixed inset-0 z-[65] hidden items-start justify-center pt-20 sm:pt-28 px-4">
+    <div onclick="closeQuickSearch()" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-2xl rounded-3xl border p-4 sm:p-5 shadow-2xl rs-panel-morph"
+         style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
+      <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border focus-within:ring-2"
+           style="background: var(--bg-input); border-color: var(--border-subtle); --tw-ring-color: var(--accent-primary);">
+        <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i>
+        <input id="quickSearchInput" type="text" autocomplete="off"
+               placeholder="Tìm nhanh TOPIK, Silla, Media & Đối ngoại, YTK GLOBAL, Bút danh..."
+               class="w-full bg-transparent text-sm sm:text-base focus:outline-none"
+               style="color: var(--text-primary);" />
+        <button id="quickSearchClearBtn" type="button" class="hidden p-1 rounded-full hover:bg-black/5" aria-label="Xóa từ khóa">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="closeQuickSearch()"
+                class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0"
+                style="border-color: var(--border-subtle); color: var(--text-muted); font-family: var(--font-mono);">ESC</button>
+      </div>
+
+      <!-- Gợi ý từ khóa K-TIN -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-3 px-1">
+        <span class="text-[11px] font-bold mr-1" style="color: var(--text-muted);">Gợi ý:</span>
+        <button type="button" onclick="applySearchChip('TOPIK', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">TOPIK</button>
+        <button type="button" onclick="applySearchChip('Silla', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">Silla</button>
+        <button type="button" onclick="applySearchChip('Card News', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">Card News</button>
+        <button type="button" onclick="applySearchChip('YTK GLOBAL', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">YTK GLOBAL</button>
+        <button type="button" onclick="applySearchChip('Bút danh', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">Bút danh</button>
+        <button type="button" onclick="applySearchChip('Cộng tác viên', true)" class="px-3 py-1 rounded-full text-[11px] font-bold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle);">Cộng tác viên</button>
+      </div>
+
+      <!-- Kết quả trực tiếp -->
+      <div id="quickSearchResults" class="mt-3 max-h-80 overflow-y-auto rounded-2xl border p-2 space-y-1"
+           style="background: var(--bg-page); border-color: var(--border-subtle);"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL ĐA NĂNG (ĐỌC BÀI VIẾT & HỒ SƠ BAN ĐIỀU HÀNH)
+       ======================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-6">
+    <div onclick="closeDetailModal()" class="absolute inset-0 bg-black/65 backdrop-blur-md"></div>
+    <div id="detailModalContent"
+         class="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto surface-static p-6 sm:p-8 shadow-2xl rs-panel-morph"
+         style="background: var(--bg-elevated);"></div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST CONTAINER
+       ======================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: K-TIN DATA + SOCIAL SVGS + PARTNER LOGOS + 2 THEMES + ROUTER
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. PHÍM TẮT 5 MẠNG XÃ HỘI CHÍNH THỨC CỦA K-TIN
+       ======================================================================== */
+    const SOCIAL_PLATFORMS = [
+      {
+        id: 'facebook',
+        name: 'Facebook',
+        handle: 'fb.com/ktin.silla',
+        svg: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/></svg>`
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram',
+        handle: '@ktin.silla',
+        svg: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
+      },
+      {
+        id: 'tiktok',
+        name: 'TikTok',
+        handle: '@ktin.silla',
+        svg: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+      },
+      {
+        id: 'youtube',
+        name: 'YouTube',
+        handle: 'youtube.com/@ktin.silla',
+        svg: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`
+      },
+      {
+        id: 'threads',
+        name: 'Threads',
+        handle: '@ktin.silla',
+        svg: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.028.196c-.122-.77-.37-1.375-.742-1.803-.49-.562-1.26-.85-2.29-.858h-.046c-.91 0-1.67.265-2.203.767l-1.428-1.503c.913-.868 2.176-1.347 3.643-1.347h.068c3.133.02 5.043 1.883 5.158 5.037.216.086.428.18.636.283 1.292.636 2.275 1.63 2.768 2.797.812 1.92.755 4.864-1.584 7.152-1.852 1.812-4.104 2.61-7.304 2.635zm.547-9.65c-1.73.099-2.838.807-2.785 1.781.036.662.517 1.384 1.98 1.304 1.294-.07 2.248-.68 2.65-2.067a11.3 11.3 0 0 0-1.845-1.018z"/></svg>`
+      }
+    ];
+
+    /* ========================================================================
+       2. HỖ TRỢ HIỂN THỊ ẢNH LOGO THẬT (TUYỆT ĐỐI KHÔNG VẼ/GEN SVG GIẢ)
+       ======================================================================== */
+    function renderPartnerLogoHTML(partner, extraImgClass = '') {
+      const classes = [
+        'partner-logo-img',
+        partner.isRound ? 'is-round' : '',
+        partner.blackFilter ? 'is-black-filter' : '',
+        extraImgClass
+      ].filter(Boolean).join(' ');
+
+      return `
+        <img src="${partner.logoSrc}"
+             alt="${escapeHtml(partner.name)}"
+             loading="lazy"
+             class="${classes}"
+             onerror="handlePartnerImgError(this)" />
+        <span class="partner-fallback-text hidden text-center font-extrabold tracking-tight leading-tight text-xs sm:text-sm px-2"
+              style="color: #0F172A;">
+          ${escapeHtml(partner.shortLabel || partner.name)}
+        </span>
+      `;
+    }
+
+    function handlePartnerImgError(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallback = imgEl.nextElementSibling;
+      if (fallback && fallback.classList.contains('partner-fallback-text')) {
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    /* ========================================================================
+       3. DỮ LIỆU CHÍNH THỨC CỦA K-TIN (ĐẠI HỌC SILLA, BUSAN)
+       ======================================================================== */
+    const DATA = {
+      orgName: "K-TIN",
+      tagline: "Kênh thông tin đồng hành tin cậy & vườn ươm truyền thông thực chiến cho sinh viên Đại học Silla.",
+      legalStatus: "Hội đoàn cộng đồng phi lợi nhuận (비영리단체) đang đăng ký mã số định danh (고유번호증) & con dấu chính thức (직인).",
+
+      /* TẦNG 1: BAN ĐIỀU HÀNH & ĐỊNH HƯỚNG (Executive & Advisory Board) */
+      board: [
+        {
+          id: "b1",
+          name: "Người Đại Diện / Cố Vấn Chuyên Môn",
+          role: "대표 / 고문 • Phụ trách chung",
+          department: "Tầng 1 • Ban Điều Hành & Định Hướng",
+          initials: "ĐD",
+          gradient: "linear-gradient(135deg, #155EEF, #061A4D)",
+          bio: "Chịu trách nhiệm pháp lý cao nhất (đứng tên trên 고유번호증 và quản lý con dấu tổ chức), định hướng chiến lược nội dung và kiểm duyệt cuối cùng (Final Desking) các tin tức nhạy cảm.",
+          achievements: [
+            "Đứng tên pháp lý (고유번호증) & quản lý con dấu chính thức (직인)",
+            "Kiểm duyệt cuối cùng (Final Desking) & định hướng chiến lược nội dung",
+            "Quản lý quỹ tài trợ chung, ký hợp tác đối tác & cấp Giấy chứng nhận (활동증명서)"
+          ],
+          email: "representative@ktin.kr"
+        },
+        {
+          id: "b2",
+          name: "Chủ Nhiệm Điều Hành / Thư Ký Tòa Soạn",
+          role: "편집장 / 운영팀장 • Nhân viên nòng cốt",
+          department: "Tầng 1 • Ban Điều Hành & Định Hướng",
+          initials: "TK",
+          gradient: "linear-gradient(135deg, #EC4899, #8B5CF6)",
+          bio: "Điều phối tiến độ chung giữa 4 Ban chuyên môn, chủ trì cuộc họp biên tập hàng tuần và quản lý lịch xuất bản (Editorial Calendar) trên Website cùng 5 nền tảng mạng xã hội.",
+          achievements: [
+            "Điều phối tiến độ 4 Ban & chủ trì họp biên tập định kỳ",
+            "Quản lý lịch xuất bản (Editorial Calendar) trên Website & MXH",
+            "Theo dõi chỉ số tương tác, lưu trữ hồ sơ thành viên & quản lý thu-chi nội bộ"
+          ],
+          email: "editorial@ktin.kr"
+        }
+      ],
+
+      /* SỨ MỆNH, GIÁ TRỊ CỐT LÕI, QUYỀN LỢI & NGUYÊN TẮC ĐIỀU LỆ */
+      mission: {
+        statement: "Trở thành kênh thông tin đồng hành tin cậy và vườn ươm truyền thông thực chiến dành cho sinh viên Đại học Silla.",
+        pillars: [
+          {
+            title: "Kênh thông tin & Cẩm nang đời sống",
+            desc: "Cập nhật bản tin Silla hàng ngày/tuần, mẹo học tiếng Hàn & ôn thi TOPIK, chia sẻ câu chuyện trải nghiệm du học tích cực tại Busan."
+          },
+          {
+            title: "Môi trường rèn luyện chuyên nghiệp",
+            desc: "Vận hành chuẩn mô hình tòa soạn thu nhỏ đa nền tảng (Website, Facebook, Instagram, TikTok, YouTube, Threads) và kết nối đối tác phúc lợi sinh viên."
+          }
+        ],
+        values: [
+          {
+            icon: "briefcase",
+            title: "Thực chiến & Chuyên nghiệp (실무 중심)",
+            desc: "Làm việc theo quy trình biên tập chuẩn mực: lên kế hoạch đề tài, kiểm duyệt nội dung, thiết kế ấn phẩm và đo lường hiệu quả truyền thông."
+          },
+          {
+            icon: "sparkles",
+            title: "Tích cực & Lan tỏa (긍정적 에너지)",
+            desc: "Ưu tiên thông tin hữu ích, nhân văn, truyền cảm hứng học tập và gắn kết cộng đồng sinh viên quốc tế tại Đại học Silla."
+          },
+          {
+            icon: "feather",
+            title: "Sáng tạo & Tôn trọng bản quyền (창의·저작권)",
+            desc: "Khuyến khích dấu ấn cá nhân qua hệ thống bút danh riêng (필명), tuyệt đối tuân thủ bản quyền hình ảnh, âm thanh và chuẩn mực báo chí Hàn Quốc."
+          },
+          {
+            icon: "shield-check",
+            title: "Minh bạch & Cộng đồng (투명·비영리)",
+            desc: "Hoạt động phi lợi nhuận vì cộng đồng; mọi nguồn lực và tài trợ đều công khai và phục vụ trực tiếp cho sự phát triển của sinh viên."
+          }
+        ],
+        benefits: [
+          {
+            pill: "Giấy chứng nhận có dấu đỏ (활동증명서)",
+            title: "Được cấp Giấy xác nhận tham gia hoạt động / Thực tập truyền thông đóng dấu pháp nhân chính thức (직인).",
+            desc: "Hồ sơ có giá trị cao khi nộp đơn xin việc (Portfolio) tại các doanh nghiệp Hàn Quốc và Việt Nam.",
+            icon: "award"
+          },
+          {
+            pill: "Xây dựng Portfolio & Bút danh riêng (필명)",
+            title: "Sở hữu kho tác phẩm thực tế mang dấu ấn bút danh cá nhân trên đa nền tảng.",
+            desc: "Bao gồm bài viết chuyên sâu trên Website, video ngắn triệu view và ấn phẩm Card News chứng minh năng lực với nhà tuyển dụng.",
+            icon: "pen-tool"
+          },
+          {
+            pill: "Đào tạo & Cố vấn chuyên môn (Mentoring)",
+            title: "Được hướng dẫn trực tiếp kỹ năng viết chuẩn SEO, biên tập tin tức Hàn/Việt và quay dựng video.",
+            desc: "Thực hành từ khâu lên ý tưởng, kiểm chứng thông tin đến kỹ năng đối ngoại doanh nghiệp thực tế.",
+            icon: "graduation-cap"
+          },
+          {
+            pill: "Ưu tiên quyền lợi & Nhuận bút khuyến khích",
+            title: "Nhận nhuận bút và quỹ hỗ trợ từ nguồn tài trợ của đối tác đồng hành.",
+            desc: "Ưu tiên tham gia các sự kiện, workshop, giao lưu cộng đồng và Góc ưu đãi sinh viên tại Busan.",
+            icon: "gift"
+          }
+        ],
+        charter: [
+          {
+            code: "01",
+            title: "Tư cách Thành viên sáng lập (창립멤버)",
+            desc: "Các thành viên tham gia giai đoạn đầu được ghi tên trong Danh sách sáng lập (창립명부) nộp kèm hồ sơ đăng ký pháp lý tại Chi cục Thuế."
+          },
+          {
+            code: "02",
+            title: "Cơ chế luân chuyển vị trí (Job Rotation)",
+            desc: "Sau mỗi học kỳ (6 tháng), thành viên có quyền đăng ký luân chuyển sang ban chuyên môn khác để trải nghiệm toàn diện các kỹ năng truyền thông."
+          },
+          {
+            code: "03",
+            title: "Nguyên tắc tài chính công khai",
+            desc: "100% khoản đóng góp từ đối tác đồng hành (제휴업체) và doanh thu nền tảng (nếu có) được quản lý qua tài khoản riêng của tổ chức (단체 통장) và báo cáo minh bạch."
+          },
+          {
+            code: "04",
+            title: "Kỷ luật & Cam kết tối thiểu",
+            desc: "Tham gia đầy đủ buổi họp biên tập định kỳ hàng tháng (30 phút) và hoàn thành đúng tiến độ sản phẩm đã nhận theo lịch xuất bản."
+          }
+        ]
+      },
+
+      /* 6 ĐỐI TÁC CHÍNH THỨC (TRỎ TRỰC TIẾP ĐÚNG TÊN FILE TRONG THƯ MỤC) */
+      partners: [
+        {
+          id: "silla",
+          name: "Đại Học Silla",
+          shortLabel: "ĐẠI HỌC SILLA",
+          tier: "Đơn vị Chủ quản & Học thuật",
+          scope: "Trường Đại học Silla (신라대학교, Busan) — cái nôi học thuật và không gian hoạt động của cộng đồng sinh viên quốc tế K-TIN.",
+          logoSrc: "./SILLAUNILOGO.svg",
+          isRound: false,
+          blackFilter: false
+        },
+        {
+          id: "ytk",
+          name: "YTK GLOBAL",
+          shortLabel: "YTK GLOBAL",
+          tier: "Đối tác Chiến lược",
+          scope: "Đồng hành hỗ trợ học bổng, tư vấn du học và phát triển nguồn lực cho cộng đồng sinh viên Việt Nam tại Hàn Quốc.",
+          logoSrc: "./YTKGLOBAL.png",
+          isRound: true,
+          blackFilter: false
+        },
+        {
+          id: "vsa",
+          name: "Hội sinh viên Việt Nam tại Đại học Silla",
+          shortLabel: "VSA SILLA",
+          tier: "Đối tác Cộng đồng",
+          scope: "Phối hợp truyền thông sự kiện sinh viên, kết nối tân sinh viên và lan tỏa hoạt động văn hóa Việt Nam tại Silla.",
+          logoSrc: "./VSAAS.png",
+          isRound: false,
+          blackFilter: false
+        },
+        {
+          id: "busan",
+          name: "Busan is Good",
+          shortLabel: "Busan is Good",
+          tier: "Đối tác Địa phương & Văn hóa",
+          scope: "Lan tỏa hình ảnh thành phố Busan năng động, cập nhật sự kiện văn hóa, lễ hội và phúc lợi dành cho du học sinh.",
+          logoSrc: "./BUSANISGOOD.svg",
+          isRound: false,
+          blackFilter: false
+        },
+        {
+          id: "lacasilla",
+          name: "La Cà Silla Production House",
+          shortLabel: "LA CÀ SILLA",
+          tier: "Đối tác Sản xuất Media",
+          scope: "Hợp tác sản xuất video, phim ngắn, hình ảnh sự kiện và hỗ trợ kỹ thuật quay dựng chuyên nghiệp cho K-TIN.",
+          logoSrc: "./LOGO LACA SILLA.png",
+          isRound: false,
+          blackFilter: false
+        },
+        {
+          id: "lacadance",
+          name: "La Cà Dance Team",
+          shortLabel: "LA CÀ DANCE TEAM",
+          tier: "Đối tác Nghệ thuật & Sự kiện",
+          scope: "CLB Vũ đạo năng động tại Đại học Silla — đồng hành biểu diễn, sáng tạo nội dung TikTok/Reels và giao lưu văn nghệ.",
+          logoSrc: "./LACADANCE.png",
+          isRound: false,
+          blackFilter: true
+        }
+      ],
+
+      /* TẦNG 2: 4 BAN CHUYÊN MÔN (Core Functional Teams) */
+      departments: [
+        {
+          id: "tin-tuc",
+          code: "01",
+          krName: "캠퍼스·생활팀",
+          enName: "News & Campus Team",
+          name: "Ban Tin tức & Đời sống",
+          tagline: "Phụ trách Bản tin Silla trong ngày & điểm nóng trong tuần; cập nhật học bổng, lịch trình học vụ và sự kiện TP. Busan.",
+          metricLabel: "Nhân sự nòng cốt",
+          metricValue: "3 TV",
+          staffing: "Trưởng ban + 2 Biên tập viên (에디터)",
+          icon: "newspaper",
+          status: "Đang tuyển",
+          responsibilities: [
+            "Phụ trách chuyên mục Bản tin Silla trong ngày, Biến động trong tuần.",
+            "Cập nhật thông báo học bổng, lịch trình học vụ, sự kiện của trường và TP. Busan.",
+            "Kiểm chứng thông tin chính xác trước khi đăng tải theo chuẩn mực báo chí."
+          ],
+          projects: ["Bản tin Silla Hàng Ngày", "Tổng hợp Học bổng & Học vụ", "Cẩm nang Đời sống Busan"]
+        },
+        {
+          id: "hoc-thuat",
+          code: "02",
+          krName: "한국어·학습팀",
+          enName: "TOPIK & Study Team",
+          name: "Ban Học thuật & Ngôn ngữ",
+          tagline: "Phụ trách chuyên mục mẹo ôn thi TOPIK, ngữ pháp & từ vựng tiếng Hàn thực tế cùng kinh nghiệm săn học bổng.",
+          metricLabel: "Nhân sự nòng cốt",
+          metricValue: "3 TV",
+          staffing: "Trưởng ban + 2 Biên tập viên (에디터)",
+          icon: "book-open",
+          status: "Đang tuyển",
+          responsibilities: [
+            "Phụ trách chuyên mục mẹo ôn thi TOPIK, ngữ pháp và từ vựng tiếng Hàn thực tế.",
+            "Chia sẻ kinh nghiệm học tập, viết luận và săn học bổng từ các anh chị khóa trên.",
+            "Biên soạn tài liệu học thuật song ngữ Hàn - Việt dễ hiểu cho sinh viên."
+          ],
+          projects: ["Series Mẹo Ôn Thi TOPIK", "Tiếng Hàn Thực Tế Campus", "Kinh Nghiệm Săn Học Bổng"]
+        },
+        {
+          id: "sang-tao",
+          code: "03",
+          krName: "에세이·커뮤니티팀",
+          enName: "Story & Column Team",
+          name: "Ban Sáng tạo & Cộng đồng",
+          tagline: "Biên tập tản văn, câu chuyện trải nghiệm du học và quản lý hệ thống bút danh riêng (필명) của cộng đồng sinh viên.",
+          metricLabel: "Nhân sự nòng cốt",
+          metricValue: "3 TV",
+          staffing: "Trưởng ban + 2 Biên tập viên (에디터)",
+          icon: "feather",
+          status: "Đang tuyển",
+          responsibilities: [
+            "Biên tập các bài tản văn, câu chuyện trải nghiệm du học, góc nhìn cá nhân.",
+            "Tiếp nhận, hiệu đính bài viết gửi về từ cộng đồng sinh viên toàn trường.",
+            "Quản lý hệ thống bút danh (필명) và vinh danh tác giả nổi bật hàng tháng."
+          ],
+          projects: ["Chuyên mục Góc Nhìn Du Học", "Hệ thống Bút danh (필명)", "Tuyển tập Tản văn Silla"]
+        },
+        {
+          id: "media-doi-ngoai",
+          code: "04",
+          krName: "미디어·대외협력팀",
+          enName: "Media & PR Team",
+          name: "Ban Media & Đối ngoại",
+          tagline: "Thiết kế Card News, quay dựng video ngắn TikTok/YouTube Shorts và kết nối đối tác triển khai Góc ưu đãi sinh viên.",
+          metricLabel: "Nhân sự nòng cốt",
+          metricValue: "3 TV",
+          staffing: "Trưởng ban + 2 Thành viên (크리에이터)",
+          icon: "video",
+          status: "Đang tuyển",
+          responsibilities: [
+            "Mảng Thiết kế & Video: Làm ảnh thẻ (Card News) cho Facebook/Instagram, quay dựng video ngắn TikTok/YouTube Shorts.",
+            "Mảng Đối ngoại: Làm việc với quán ăn, doanh nghiệp đối tác triển khai Góc ưu đãi sinh viên & huy động tài trợ.",
+            "Phối hợp sản xuất cùng La Cà Silla Production House & La Cà Dance Team."
+          ],
+          projects: ["Card News Đa Nền Tảng", "Video Ngắn TikTok / Shorts", "Góc Ưu Đãi Sinh Viên Silla"]
+        }
+      ],
+
+      /* TẦNG 3: MẠNG LƯỚI CỘNG TÁC VIÊN NỘI DUNG */
+      contributors: {
+        title: "Mạng lưới Cộng tác viên nội dung",
+        krTitle: "객원 에디터 / Student Contributors",
+        scale: "Số lượng: Không cố định (Mở rộng toàn trường)",
+        desc: "Toàn thể sinh viên đang theo học tại Đại học Silla gửi bài viết, hình ảnh, video trải nghiệm cá nhân dưới bút danh riêng (필명) để nhận nhuận bút khuyến khích hoặc tích lũy điểm hoạt động."
+      },
+
+      audiences: [
+        {
+          code: "01",
+          tab: "Sinh viên ĐH Silla",
+          title: "Sinh viên Việt Nam & Quốc tế tại Đại học Silla",
+          desc: "Cập nhật nhanh chóng bản tin học vụ, học bổng, mẹo thi TOPIK và các góc ưu đãi thiết thực dành riêng cho đời sống sinh viên tại Busan.",
+          tag: "Kênh thông tin tin cậy",
+          icon: "graduation-cap"
+        },
+        {
+          code: "02",
+          tab: "Cộng tác viên (필명)",
+          title: "Cộng tác viên nội dung (객원 에디터)",
+          desc: "Gửi bài viết, hình ảnh, video trải nghiệm du học dưới bút danh cá nhân để xây dựng Portfolio thực tế và nhận nhuận bút khuyến khích.",
+          tag: "Mở rộng toàn trường",
+          icon: "pen-tool"
+        },
+        {
+          code: "03",
+          tab: "CLB & Hội Sinh viên",
+          title: "Hội sinh viên & Các CLB tại Silla",
+          desc: "Phối hợp truyền thông sự kiện cùng Hội sinh viên Việt Nam tại ĐH Silla, La Cà Silla Production House và La Cà Dance Team.",
+          tag: "Cộng hưởng cộng đồng",
+          icon: "users"
+        },
+        {
+          code: "04",
+          tab: "Doanh nghiệp & Đối tác",
+          title: "Doanh nghiệp, Quán ăn & Đối tác tại Busan",
+          desc: "Kết nối trực tiếp với cộng đồng sinh viên năng động thông qua Góc ưu đãi sinh viên, tài trợ sự kiện và chiến dịch truyền thông đa nền tảng.",
+          tag: "6+ Đối tác đồng hành",
+          icon: "building-2"
+        }
+      ],
+
+      testimonials: [
+        {
+          org: "YTK GLOBAL",
+          quote: "K-TIN vận hành bài bản như một tòa soạn thu nhỏ thực thụ. Thông tin minh bạch, hình ảnh chỉn chu và khả năng tiếp cận sinh viên tại Đại học Silla rất ấn tượng.",
+          author: "Đại diện YTK GLOBAL",
+          role: "Đối tác Chiến lược • Giáo dục & Du học",
+          initials: "YG",
+          stat1Value: "100%",
+          stat1Label: "Tài chính công khai qua tài khoản tổ chức (단체 통장)",
+          stat2Value: "5 Kênh",
+          stat2Label: "Phủ sóng FB, IG, TikTok, YouTube & Threads"
+        },
+        {
+          org: "HỘI SINH VIÊN VN TẠI ĐH SILLA",
+          quote: "Sự đồng hành của K-TIN giúp các thông báo học bổng, hoạt động văn hóa và sự kiện sinh viên tại Silla lan tỏa nhanh chóng, chính xác và đầy năng lượng tích cực.",
+          author: "Ban Chấp Hành VSA Silla",
+          role: "Đối tác Cộng đồng • Đại học Silla",
+          initials: "VS",
+          stat1Value: "4 Ban",
+          stat1Label: "Chuyên môn hóa theo mô hình tòa soạn",
+          stat2Value: "30 phút",
+          stat2Label: "Họp biên tập định kỳ gọn nhẹ, kỷ luật"
+        },
+        {
+          org: "LA CÀ SILLA & DANCE TEAM",
+          quote: "Phối hợp sản xuất video ngắn và truyền thông sự kiện cùng Ban Media & Đối ngoại của K-TIN luôn giàu cảm hứng sáng tạo và chuyên nghiệp trong từng khung hình.",
+          author: "Đại diện La Cà Silla",
+          role: "Đối tác Sản xuất Media & Nghệ thuật",
+          initials: "LC",
+          stat1Value: "6 Tháng",
+          stat1Label: "Cơ chế luân chuyển vị trí (Job Rotation)",
+          stat2Value: "직인",
+          stat2Label: "Cấp Giấy chứng nhận có dấu đỏ (활동증명서)"
+        }
+      ],
+
+      news: [
+        {
+          id: "n1",
+          title: "Bản tin Silla tuần này: Lịch đăng ký học bổng học kỳ mới & lưu ý học vụ quan trọng",
+          category: "Bản tin Silla",
+          date: "26/12/2026",
+          readTime: "3 phút đọc",
+          coverGradient: "linear-gradient(135deg, #155EEF 0%, #061A4D 100%)",
+          excerpt: "Ban Tin tức & Đời sống tổng hợp đầy đủ các mốc thời gian nộp hồ sơ học bổng, gia hạn ký túc xá và sự kiện nổi bật tại Đại học Silla.",
+          content: [
+            "Chuyên mục Bản tin Silla tuần này cập nhật chi tiết lịch trình học vụ, thời hạn nộp hồ sơ học bổng dành cho sinh viên quốc tế và các thông báo mới nhất từ Văn phòng Hợp tác Quốc tế Đại học Silla.",
+            "Mọi thông tin đều được Ban Tin tức & Đời sống (캠퍼스·생활팀) kiểm chứng trực tiếp từ cổng thông tin chính thức của trường trước khi đăng tải.",
+            "Theo dõi K-TIN trên Facebook, Instagram và Threads để không bỏ lỡ bất kỳ thông báo quan trọng nào."
+          ]
+        },
+        {
+          id: "n2",
+          title: "Bí quyết đạt TOPIK II cấp 5–6 trong 1 học kỳ từ các anh chị khóa trên tại Silla",
+          category: "Học thuật & TOPIK",
+          date: "23/12/2026",
+          readTime: "5 phút đọc",
+          coverGradient: "linear-gradient(135deg, #0284C7 0%, #1D4ED8 100%)",
+          excerpt: "Ban Học thuật & Ngôn ngữ chia sẻ lộ trình luyện đề Đọc – Nghe – Viết câu 53, 54 thực chiến và bộ từ vựng học thuật hay xuất hiện nhất.",
+          content: [
+            "Ôn thi TOPIK II không chỉ cần chăm chỉ mà còn cần chiến lược phân bổ thời gian hợp lý. Ban Học thuật & Ngôn ngữ (한국어·학습팀) đã tổng hợp kinh nghiệm thực tế từ các sinh viên đạt TOPIK 5–6 tại Silla.",
+            "Bài viết đi sâu vào cấu trúc câu 53 (phân tích biểu đồ) và cách lập dàn ý nhanh cho câu 54 nghị luận xã hội theo chuẩn chấm điểm mới nhất.",
+            "Sinh viên có thể tải bộ ghi chú ngữ pháp thực tế miễn phí ngay trong nhóm cộng đồng K-TIN."
+          ]
+        },
+        {
+          id: "n3",
+          title: "K-TIN chính thức mở đơn tuyển Thành viên Sáng lập (창립멤버) cho 4 Ban chuyên môn",
+          category: "Tuyển thành viên",
+          date: "20/12/2026",
+          readTime: "4 phút đọc",
+          coverGradient: "linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)",
+          excerpt: "Cơ hội được ghi tên trong Danh sách sáng lập (창립명부), nhận Giấy chứng nhận có dấu đỏ (활동증명서) và rèn luyện truyền thông thực chiến.",
+          content: [
+            "K-TIN chính thức tìm kiếm những mảnh ghép nhiệt huyết cho 4 Ban chuyên môn: Ban Tin tức & Đời sống, Ban Học thuật & Ngôn ngữ, Ban Sáng tạo & Cộng đồng và Ban Media & Đối ngoại.",
+            "Thành viên tham gia giai đoạn đầu được hưởng đầy đủ tư cách Thành viên sáng lập (창립멤버), được đào tạo Mentoring trực tiếp, sở hữu bút danh riêng (필명) và hưởng cơ chế luân chuyển vị trí sau mỗi 6 tháng.",
+            "Đăng ký ngay qua trang Liên hệ hoặc gửi bài viết cộng tác cho Mạng lưới Cộng tác viên nội dung."
+          ]
+        },
+        {
+          id: "n4",
+          title: "Góc Ưu Đãi Sinh Viên Silla: K-TIN bắt tay YTK GLOBAL & đối tác ẩm thực quanh khu Sasang",
+          category: "Đối tác & Ưu đãi",
+          date: "17/12/2026",
+          readTime: "3 phút đọc",
+          coverGradient: "linear-gradient(135deg, #166534 0%, #2F6B17 100%)",
+          excerpt: "Ban Media & Đối ngoại ra mắt chuyên mục Góc ưu đãi sinh viên với nhiều quyền lợi thiết thực dành riêng cho cộng đồng du học sinh tại Busan.",
+          content: [
+            "Với sự đồng hành của YTK GLOBAL và các đối tác quán ăn, không gian học tập quanh khu vực Sasang-gu, K-TIN chính thức triển khai Góc ưu đãi sinh viên.",
+            "100% nguồn đóng góp từ đối tác đồng hành (제휴업체) được quản lý minh bạch qua tài khoản riêng của tổ chức (단체 통장) để phục vụ trực tiếp cho quỹ hoạt động và nhuận bút sinh viên.",
+            "Các doanh nghiệp muốn kết nối cùng sinh viên Đại học Silla có thể liên hệ trực tiếp với Ban Media & Đối ngoại."
+          ]
+        },
+        {
+          id: "n5",
+          title: "Hệ thống Bút danh (필명) tại K-TIN: Nơi lưu giữ dấu ấn cá nhân & Portfolio du học của bạn",
+          category: "Góc chia sẻ",
+          date: "14/12/2026",
+          readTime: "4 phút đọc",
+          coverGradient: "linear-gradient(135deg, #DB2777 0%, #9333EA 100%)",
+          excerpt: "Ban Sáng tạo & Cộng đồng giới thiệu cơ chế gửi bài cho Cộng tác viên (객원 에디터) và cách xây dựng kho tác phẩm cá nhân ấn tượng.",
+          content: [
+            "Mỗi câu chuyện du học tại Busan đều mang một màu sắc riêng. Tại K-TIN, Ban Sáng tạo & Cộng đồng (에세이·커뮤니티팀) xây dựng hệ thống bút danh riêng (필명) để tôn trọng dấu ấn sáng tạo của từng tác giả.",
+            "Toàn thể sinh viên đang theo học tại Đại học Silla đều có thể gửi bài tản văn, ảnh hoặc video trải nghiệm để đăng tải và nhận nhuận bút khuyến khích.",
+            "Tất cả tác phẩm xuất bản đều là minh chứng thực tế quý giá cho Portfolio xin việc tại Hàn Quốc và Việt Nam."
+          ]
+        },
+        {
+          id: "n6",
+          title: "Hậu trường hợp tác K-TIN x La Cà Silla Production House x La Cà Dance Team cho chuỗi Reels Busan is Good",
+          category: "Đối tác & Ưu đãi",
+          date: "10/12/2026",
+          readTime: "3 phút đọc",
+          coverGradient: "linear-gradient(135deg, #0F172A 0%, #222473 100%)",
+          excerpt: "Khám phá năng lượng bùng nổ phía sau chuỗi video ngắn quảng bá đời sống sinh viên năng động tại Đại học Silla và TP. Busan.",
+          content: [
+            "Chuỗi video ngắn trên TikTok, Instagram Reels và YouTube Shorts là sản phẩm hợp tác giữa Ban Media & Đối ngoại K-TIN cùng La Cà Silla Production House và La Cà Dance Team.",
+            "Dự án nhằm lan tỏa năng lượng tích cực (긍정적 에너지) của sinh viên quốc tế và hưởng ứng tinh thần 'Busan is Good' tại thành phố cảng năng động.",
+            "Đừng quên bấm theo dõi cả 5 kênh MXH của K-TIN để đón xem các tập tiếp theo!"
+          ]
+        }
+      ],
+
+      contact: {
+        email: "contact@ktin.kr",
+        address: "Đại học Silla, 140 Baegyang-daero 700beon-gil, Sasang-gu, Busan, Hàn Quốc",
+        hours: "Thứ 2 – Thứ 6: 09:00 – 18:00 (KST)"
+      }
+    };
+
+    /* ========================================================================
+       4. QUẢN LÝ 2 THEME: ZENTARA STUDIO & SAKURA DREAM
+       ======================================================================== */
+    const THEMES = {
+      zentara: { id: 'zentara', name: 'Zentara Studio', desc: 'Trắng sạch & xanh điện ảnh' },
+      sakura:  { id: 'sakura',  name: 'Sakura Dream',   desc: 'Pastel Nhật Bản dịu nhẹ' }
+    };
+
+    function getStoredTheme() {
+      try {
+        const saved = localStorage.getItem('ktin_theme_2styles');
+        return saved === 'sakura' ? 'sakura' : 'zentara';
+      } catch (err) {
+        return 'zentara';
+      }
+    }
+
+    const state = {
+      theme: getStoredTheme(),
+      selectedDeptId: DATA.departments[0].id,
+      zentaraServiceIdx: 0,
+      zentaraAudienceIdx: 0,
+      zentaraFeatureIdx: 0,
+      zentaraFeedbackIdx: 0,
+      newsCategory: 'Tất cả',
+      newsQuery: '',
+      contactSubject: 'Ứng tuyển Thành viên / CTV'
+    };
+
+    function setTheme(themeName, showNotice = false) {
+      const target = THEMES[themeName] ? themeName : 'zentara';
+      state.theme = target;
+      document.documentElement.setAttribute('data-theme', target);
+      try {
+        localStorage.setItem('ktin_theme_2styles', target);
+      } catch (err) {}
+
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.themeBtn === target);
+      });
+
+      updateActiveNav(parseHash().page);
+
+      if (showNotice) {
+        showToast(`Đã chuyển sang ${THEMES[target].name} — ${THEMES[target].desc}`, 'success');
+      }
+    }
+
+    /* ========================================================================
+       5. RENDER PHÍM TẮT 5 MẠNG XÃ HỘI (FLOATING DOCK + FOOTER)
+       ======================================================================== */
+    function handleSocialClick(id) {
+      const p = SOCIAL_PLATFORMS.find(s => s.id === id);
+      if (!p) return;
+      copyText(p.handle, `Đã sao chép kênh ${p.name} của K-TIN: ${p.handle}`);
+    }
+
+    function renderGlobalSocialShortcuts() {
+      // 1. Floating Social Shortcut Dock (Desktop cạnh phải)
+      const dock = document.getElementById('floatingSocialDock');
+      if (dock) {
+        dock.innerHTML = SOCIAL_PLATFORMS.map(s => `
+          <button type="button" onclick="handleSocialClick('${s.id}')" class="social-dock-btn" aria-label="${s.name} K-TIN">
+            ${s.svg}
+            <span class="social-dock-tooltip">${s.name} • ${s.handle}</span>
+          </button>
+        `).join('');
+      }
+
+      // 2. Footer Social Links
+      const footerSocial = document.getElementById('footerSocialLinks');
+      if (footerSocial) {
+        footerSocial.innerHTML = SOCIAL_PLATFORMS.map(s => `
+          <button type="button" onclick="handleSocialClick('${s.id}')"
+                  title="${s.name} (${s.handle})" aria-label="${s.name}"
+                  class="w-9 h-9 rounded-full border flex items-center justify-center transition-all hover:scale-110"
+                  style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);">
+            ${s.svg}
+          </button>
+        `).join('');
+      }
+    }
+
+    /* ========================================================================
+       6. REDSUN MOTION ENGINE
+       ======================================================================== */
+    let revealObserver = null;
+    let counterObserver = null;
+
+    function initScrollChrome() {
+      const bar = document.getElementById('scrollProgressBar');
+      const header = document.getElementById('siteHeader');
+      if (!bar || !header) return;
+
+      let ticking = false;
+      const update = () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        bar.style.transform = `scaleX(${progress})`;
+        header.classList.toggle('is-scrolled', scrollTop > 24);
+        ticking = false;
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      }, { passive: true });
+      update();
+    }
+
+    function animateCounter(el) {
+      if (el.dataset.counted === 'true') return;
+      el.dataset.counted = 'true';
+
+      const target = parseFloat(el.dataset.countTo || '0');
+      const suffix = el.dataset.suffix || '';
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const duration = 1200;
+      const start = performance.now();
+
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = target * eased;
+        el.textContent = (decimals > 0 ? val.toFixed(decimals) : Math.round(val)) + suffix;
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = (decimals > 0 ? target.toFixed(decimals) : target) + suffix;
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    function initRedSunMotion() {
+      if (revealObserver) revealObserver.disconnect();
+      if (counterObserver) counterObserver.disconnect();
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = document.querySelectorAll('.rs-reveal, .rs-reveal-3d');
+      const counterEls = document.querySelectorAll('[data-count-to]');
+
+      if (prefersReduced) {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+        counterEls.forEach(el => {
+          const target = parseFloat(el.dataset.countTo || '0');
+          const decimals = parseInt(el.dataset.decimals || '0', 10);
+          el.textContent = (decimals > 0 ? target.toFixed(decimals) : target) + (el.dataset.suffix || '');
+        });
+        return;
+      }
+
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      revealEls.forEach(el => revealObserver.observe(el));
+
+      counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+
+      counterEls.forEach(el => counterObserver.observe(el));
+
+      bindTiltCards();
+    }
+
+    function bindTiltCards(scope = document) {
+      if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      scope.querySelectorAll('.rs-tilt-card').forEach(card => {
+        if (card.dataset.tiltBound === 'true') return;
+        card.dataset.tiltBound = 'true';
+
+        let rafId = null;
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -6.5;
+          const ry = ((x / rect.width) - 0.5) * 6.5;
+
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            card.style.setProperty('--mx', `${x}px`);
+            card.style.setProperty('--my', `${y}px`);
+            card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+          });
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          card.style.transform = '';
+        });
+      });
+    }
+
+    /* ========================================================================
+       7. ZERO-FLICKER IN-PLACE MORPH CHO CÁC KHỐI TƯƠNG TÁC TRÊN TRANG CHỦ
+       ======================================================================== */
+    function renderServicePanelHTML() {
+      const activeDept = DATA.departments[state.zentaraServiceIdx] || DATA.departments[0];
+      return `
+        <div class="pointer-events-none absolute -right-14 -top-14 w-72 h-72 rounded-full blur-3xl opacity-15"
+             style="background: radial-gradient(circle, var(--accent-highlight) 0%, var(--accent-primary) 65%, transparent 100%);"></div>
+
+        <div class="relative z-10 flex flex-wrap items-start justify-between gap-4 rs-panel-morph">
+          <div class="rounded-2xl p-4 sm:p-5 shadow-sm border min-w-[195px]"
+               style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+            <div class="text-[11px] font-medium mb-1" style="color: var(--text-muted);">${activeDept.krName} • ${activeDept.enName}</div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--text-primary);">${activeDept.metricValue}</span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold" style="color: var(--accent-primary);">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>${activeDept.status}
+              </span>
+            </div>
+          </div>
+
+          <a href="#departments/${activeDept.id}"
+             class="group px-4 py-2 rounded-full text-xs font-bold border inline-flex items-center gap-1.5 shadow-sm transition-all hover:opacity-90"
+             style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
+            <span>Xem chi tiết Ban</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide" style="color: var(--accent-primary);"></i>
+          </a>
+        </div>
+
+        <div class="relative z-10 my-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 rs-panel-morph" style="animation-delay: 40ms;">
+          ${activeDept.projects.map((proj, pIdx) => `
+            <div class="p-3.5 rounded-2xl border shadow-sm transition-transform hover:-translate-y-0.5"
+                 style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--accent-primary);">Đầu mục 0${pIdx + 1}</div>
+              <div class="text-xs font-bold leading-snug" style="color: var(--text-primary);">${proj}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="relative z-10 pt-4 border-t rs-panel-morph" style="border-color: var(--border-subtle); animation-delay: 80ms;">
+          <div class="text-sm sm:text-base font-semibold mb-1.5" style="color: var(--text-primary);">
+            ${activeDept.name} • ${activeDept.staffing}
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed mb-5 max-w-xl" style="color: var(--text-secondary);">
+            ${activeDept.tagline}
+          </p>
+
+          <div class="grid grid-cols-4 gap-2">
+            ${DATA.departments.map((_, i) => `
+              <button type="button" onclick="setZentaraService(${i})" aria-label="Chọn ban ${i + 1}"
+                      class="h-1.5 rounded-full transition-all duration-300"
+                      style="background: ${i === state.zentaraServiceIdx ? 'var(--accent-primary)' : 'var(--border-subtle)'};"></button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setZentaraService(idx) {
+      state.zentaraServiceIdx = (idx + DATA.departments.length) % DATA.departments.length;
+      document.querySelectorAll('[data-service-btn]').forEach((btn, i) => {
+        const isActive = i === state.zentaraServiceIdx;
+        btn.style.cssText = isActive
+          ? 'background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.88); color: #FFFFFF; box-shadow: 0 10px 24px -8px rgba(0,0,0,0.3);'
+          : 'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.22); color: rgba(255,255,255,0.82);';
+      });
+      const panel = document.getElementById('serviceDetailPanel');
+      if (panel) {
+        panel.innerHTML = renderServicePanelHTML();
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function renderAudiencePanelHTML() {
+      const activeAud = DATA.audiences[state.zentaraAudienceIdx] || DATA.audiences[0];
+      return `
+        <div class="flex flex-col sm:flex-row items-stretch gap-4 rs-panel-morph">
+          <div class="text-xs font-bold pt-1 shrink-0" style="color: var(--text-muted); font-family: var(--font-mono);">${activeAud.code}</div>
+
+          <div class="sm:w-44 h-40 rounded-2xl p-5 text-white flex flex-col justify-between shrink-0 shadow-lg zentara-accent-panel border"
+               style="border-color: var(--border-subtle);">
+            <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <i data-lucide="${activeAud.icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="text-[11px] font-bold bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full self-start">
+              ${activeAud.tag}
+            </div>
+          </div>
+
+          <div class="flex-1 p-6 flex flex-col justify-between surface-static">
+            <div>
+              <h3 class="text-lg font-semibold mb-2">${activeAud.title}</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">${activeAud.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t flex items-center justify-between text-xs font-bold" style="border-color: var(--border-subtle); color: var(--accent-primary);">
+              <a href="#contact" class="group inline-flex items-center gap-1 hover:underline">
+                <span>Kết nối cùng K-TIN</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide"></i>
+              </a>
+              <span style="color: var(--text-muted); font-family: var(--font-mono);">${activeAud.code}/0${DATA.audiences.length}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setZentaraAudience(idx) {
+      state.zentaraAudienceIdx = (idx + DATA.audiences.length) % DATA.audiences.length;
+      document.querySelectorAll('[data-aud-tab]').forEach((tab, i) => {
+        const active = i === state.zentaraAudienceIdx;
+        tab.style.borderColor = active ? 'var(--accent-primary)' : 'transparent';
+        tab.style.color = active ? 'var(--text-primary)' : 'var(--text-muted)';
+        tab.style.fontWeight = active ? '700' : '500';
+      });
+      const panel = document.getElementById('audienceDetailPanel');
+      if (panel) {
+        panel.innerHTML = renderAudiencePanelHTML();
+        if (window.lucide) lucide.createIcons();
+      }
+      const bar = document.getElementById('audienceProgressBar');
+      if (bar) {
+        bar.style.width = `${((state.zentaraAudienceIdx + 1) / DATA.audiences.length) * 100}%`;
+      }
+    }
+
+    function renderFeatureContentHTML() {
+      const benefits = DATA.mission.benefits;
+      const activeFeat = benefits[state.zentaraFeatureIdx] || benefits[0];
+      return `
+        <div class="rs-panel-morph">
+          <div class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold shadow-sm mb-7"
+               style="background: var(--bg-elevated); color: var(--text-primary);">
+            ${activeFeat.pill}
+          </div>
+          <h3 class="text-xl sm:text-2xl lg:text-[26px] font-medium leading-snug mb-3">
+            ${activeFeat.title}
+          </h3>
+          <p class="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
+            ${activeFeat.desc}
+          </p>
+        </div>
+      `;
+    }
+
+    function setZentaraFeature(idx) {
+      const benefits = DATA.mission.benefits;
+      state.zentaraFeatureIdx = (idx + benefits.length) % benefits.length;
+      document.querySelectorAll('[data-feat-btn]').forEach((btn, i) => {
+        const active = i === state.zentaraFeatureIdx;
+        btn.style.cssText = active
+          ? 'background: rgba(255,255,255,0.24); border: 1.5px solid rgba(255,255,255,0.85); transform: translateY(-2px); opacity: 1;'
+          : 'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); transform: none; opacity: 0.72;';
+      });
+      const content = document.getElementById('featureTextPanel');
+      if (content) content.innerHTML = renderFeatureContentHTML();
+      const counter = document.getElementById('featureCounterChip');
+      if (counter) counter.textContent = `0${state.zentaraFeatureIdx + 1} / 0${benefits.length} • Quyền lợi K-TIN`;
+    }
+
+    function renderFeedbackBentoHTML() {
+      const activeFb = DATA.testimonials[state.zentaraFeedbackIdx] || DATA.testimonials[0];
+      return `
+        <div class="lg:col-span-4 p-7 flex flex-col justify-between surface-static rs-panel-morph">
+          <div class="flex items-center gap-2 text-sm font-extrabold tracking-wider mb-8">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent-primary);"></span>
+            <span>${activeFb.org}</span>
+          </div>
+
+          <blockquote class="text-sm sm:text-base leading-relaxed font-medium mb-8" style="color: var(--text-primary);">
+            "${activeFb.quote}"
+          </blockquote>
+
+          <div class="flex items-center gap-3 pt-4 border-t" style="border-color: var(--border-subtle);">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
+                 style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); color: var(--accent-text);">${activeFb.initials}</div>
+            <div class="leading-tight">
+              <div class="text-xs font-bold">${activeFb.author}</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">${activeFb.role}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 rs-panel-morph" style="animation-delay: 50ms;">
+          <div class="sm:col-span-2 p-7 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6 min-h-[190px] surface-static">
+            <div class="relative z-10 max-w-md">
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold mb-3"
+                    style="background: var(--badge-bg); color: var(--badge-text);">
+                Hệ sinh thái Đối tác Silla & Busan
+              </span>
+              <h3 class="text-xl sm:text-2xl font-semibold mb-1.5">Cùng kiến tạo giá trị cho sinh viên</h3>
+              <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">
+                Khám phá 6 đối tác đồng hành cùng K-TIN: Đại Học Silla, YTK GLOBAL, Hội sinh viên VN tại Silla, Busan is Good, La Cà Silla & La Cà Dance Team.
+              </p>
+            </div>
+            <a href="#about/partners"
+               class="relative z-10 w-14 h-14 rounded-full border shadow-md flex items-center justify-center shrink-0 group hover:scale-105 transition-transform"
+               style="background: var(--bg-elevated); border-color: var(--border-subtle);"
+               title="Xem danh sách Đối tác">
+              <span class="w-9 h-9 rounded-full flex items-center justify-center"
+                    style="background: var(--accent-primary); color: var(--accent-text);">
+                <i data-lucide="arrow-up-right" class="w-4 h-4 rs-arrow-glide"></i>
+              </span>
+            </a>
+          </div>
+
+          <div class="p-6 flex flex-col justify-between surface-static rs-tilt-card">
+            <div class="flex items-start justify-between gap-3 mb-6">
+              <div class="text-4xl font-semibold tracking-tight">${activeFb.stat1Value}</div>
+              <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                   style="background: var(--accent-primary); color: var(--accent-text);">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="text-xs font-medium" style="color: var(--text-secondary);">${activeFb.stat1Label}</div>
+          </div>
+
+          <div class="p-6 text-white flex flex-col justify-between shadow-xl zentara-accent-panel border rs-tilt-card"
+               style="border-radius: var(--radius-card); border-color: var(--border-subtle);">
+            <div class="flex items-start justify-between gap-3 mb-6">
+              <div class="text-4xl font-semibold tracking-tight">${activeFb.stat2Value}</div>
+              <div class="w-9 h-9 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="text-xs font-medium text-white/85">${activeFb.stat2Label}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setZentaraFeedback(idx) {
+      state.zentaraFeedbackIdx = (idx + DATA.testimonials.length) % DATA.testimonials.length;
+      const bento = document.getElementById('feedbackBentoGrid');
+      if (bento) {
+        bento.innerHTML = renderFeedbackBentoHTML();
+        if (window.lucide) lucide.createIcons();
+        bindTiltCards(bento);
+      }
+    }
+
+    /* ========================================================================
+       8. HASH ROUTER ĐA TRANG
+       ======================================================================== */
+    function parseHash() {
+      const raw = (window.location.hash || '#home').replace(/^#/, '');
+      const parts = raw.split('/').filter(Boolean);
+      return { page: parts[0] || 'home', sub: parts[1] || '' };
+    }
+
+    function navigateTo(hash, extra = {}) {
+      if (extra.deptId) state.selectedDeptId = extra.deptId;
+      if (extra.contactSubject) state.contactSubject = extra.contactSubject;
+      if (window.location.hash === hash) {
+        renderCurrentRoute(true);
+      } else {
+        window.location.hash = hash;
+      }
+    }
+
+    function updateActiveNav(page) {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const isCurrent = link.dataset.nav === page;
+        if (isCurrent) {
+          link.style.background = 'var(--bg-elevated)';
+          link.style.color = 'var(--text-primary)';
+          link.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.08)';
+          link.classList.add('font-bold');
+        } else {
+          link.style.background = 'transparent';
+          link.style.color = 'var(--text-primary)';
+          link.style.boxShadow = 'none';
+          link.classList.remove('font-bold');
+        }
+      });
+    }
+
+    function renderBreadcrumb(items) {
+      return `
+        <nav class="flex items-center gap-2 text-xs sm:text-sm mb-6" style="color: var(--text-muted);" aria-label="Breadcrumb">
+          <a href="#home" class="hover:underline inline-flex items-center gap-1">
+            <i data-lucide="home" class="w-3.5 h-3.5"></i> Trang chủ
+          </a>
+          ${items.map((item, idx) => `
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+            ${idx === items.length - 1
+              ? `<span class="font-bold" style="color: var(--text-primary);">${item.label}</span>`
+              : `<a href="${item.href}" class="hover:underline">${item.label}</a>`
+            }
+          `).join('')}
+        </nav>
+      `;
+    }
+
+    function renderCurrentRoute(shouldScrollTop = true) {
+      const { page, sub } = parseHash();
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+      updateActiveNav(page);
+
+      let html = '';
+      if (page === 'home') {
+        html = renderHomePage();
+      } else if (page === 'about') {
+        const validSub = ['board', 'mission', 'partners'].includes(sub) ? sub : 'board';
+        html = renderAboutPage(validSub);
+      } else if (page === 'departments') {
+        if (sub && DATA.departments.some(d => d.id === sub)) state.selectedDeptId = sub;
+        html = renderDepartmentsPage();
+      } else if (page === 'news') {
+        html = renderNewsPage();
+      } else if (page === 'contact') {
+        html = renderContactPage();
+      } else {
+        html = renderHomePage();
+      }
+
+      root.innerHTML = `<div class="page-enter">${html}</div>`;
+      if (window.lucide) lucide.createIcons();
+      if (shouldScrollTop) window.scrollTo({ top: 0, behavior: 'instant' });
+
+      if (page === 'home') {
+        bindHomeSearch();
+        bindHeroConsultForm();
+      }
+      if (page === 'news') bindNewsFilters();
+      if (page === 'contact') bindContactForm();
+
+      initRedSunMotion();
+    }
+
+    /* ========================================================================
+       9. TRANG CHỦ (#home)
+       ======================================================================== */
+    function renderHomePage() {
+      const latestNews = DATA.news.slice(0, 3);
+      const marqueeItems = [...DATA.partners, ...DATA.partners];
+
+      return `
+        <!-- KHỐI 1: HERO ĐIỆN ẢNH K-TIN -->
+        <section class="relative overflow-hidden zentara-hero-bg text-white p-7 sm:p-10 lg:p-14 shadow-2xl mb-10 border"
+                 style="border-radius: var(--radius-card); border-color: var(--border-subtle);">
+          <div class="pointer-events-none absolute inset-0 zentara-light-beam"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-10 lg:mb-12">
+            <h1 class="section-heading font-semibold tracking-[-0.03em] leading-[1.08] max-w-2xl rs-hero-item"
+                style="font-size: clamp(2.1rem, 4.6vw, 3.6rem); --rs-delay: 60ms;">
+              Kênh thông tin tin cậy & vườn ươm truyền thông sinh viên Đại học Silla
+            </h1>
+
+            <a href="#about/mission"
+               class="rs-hero-item self-start inline-flex items-center gap-3 p-1.5 pr-4 rounded-2xl zentara-glass-chip hover:bg-white/25 transition-all group"
+               style="--rs-delay: 160ms;">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs shadow-inner transition-transform group-hover:scale-105"
+                   style="background: linear-gradient(135deg, var(--accent-highlight), var(--accent-primary)); color: var(--accent-text);">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              </div>
+              <div class="text-left leading-tight">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-white">Điều lệ & Sứ mệnh</div>
+                <div class="text-[11px] text-white/75">Mô hình tòa soạn K-TIN</div>
+              </div>
+            </a>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div class="lg:col-span-6 rs-hero-item" style="--rs-delay: 240ms;">
+              <div class="text-sm sm:text-base font-semibold text-white mb-1">Đăng ký nhận Bản tin Silla & kết nối cùng K-TIN</div>
+              <p class="text-xs sm:text-sm text-white/75 mb-4 max-w-md">
+                Nhận tin học bổng, mẹo thi TOPIK, Góc ưu đãi sinh viên hoặc ứng tuyển Thành viên sáng lập (창립멤버).
+              </p>
+
+              <form id="heroConsultForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-md mb-5" novalidate>
+                <input id="heroEmailInput" type="email" required placeholder="Nhập email sinh viên của bạn..."
+                       class="flex-1 px-4 py-3 rounded-full text-sm text-white placeholder-white/65 focus:outline-none focus:ring-2 focus:ring-white/60 transition-all"
+                       style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.26); backdrop-filter: blur(12px);" />
+                <button type="submit"
+                        class="group px-5 py-2.5 rounded-full bg-white text-[#0B1220] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2.5 shadow-lg hover:scale-[1.02] transition-all shrink-0">
+                  <span>Kết nối ngay</span>
+                  <span class="w-6 h-6 rounded-full inline-flex items-center justify-center"
+                        style="background: var(--accent-primary); color: var(--accent-text);">
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide"></i>
+                  </span>
+                </button>
+              </form>
+
+              <!-- THANH PHÍM TẮT 5 MẠNG XÃ HỘI NGAY TRONG HERO -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-white/70 mr-1">Kênh chính thức:</span>
+                ${SOCIAL_PLATFORMS.map(s => `
+                  <button type="button" onclick="handleSocialClick('${s.id}')"
+                          class="zentara-glass-chip px-3 py-1.5 rounded-full text-xs font-semibold text-white inline-flex items-center gap-1.5 hover:bg-white/25 hover:scale-105 transition-all"
+                          title="${s.name} • ${s.handle}">
+                    ${s.svg}
+                    <span>${s.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Cụm 3 thẻ Floating Visual -->
+            <div class="lg:col-span-6 flex justify-start lg:justify-end rs-hero-item" style="--rs-delay: 340ms;">
+              <div class="relative flex items-end gap-3 sm:gap-4 w-full max-w-md">
+                <div class="flex-1 p-4 rounded-2xl zentara-glass-chip shadow-xl rs-float-1">
+                  <div class="text-2xl font-bold leading-none mb-1" data-count-to="5" data-suffix=" Kênh">5 Kênh</div>
+                  <div class="text-[11px] text-white/80 leading-snug mb-3">Tòa soạn thu nhỏ đa nền tảng tại Silla</div>
+                  <div class="flex items-end gap-1.5 h-10">
+                    <span class="rs-bar flex-1 rounded-full bg-white/40 h-4" style="--bar-i: 0;"></span>
+                    <span class="rs-bar flex-1 rounded-full bg-white/55 h-6" style="--bar-i: 1;"></span>
+                    <span class="rs-bar flex-1 rounded-full bg-white/70 h-5" style="--bar-i: 2;"></span>
+                    <span class="rs-bar flex-1 rounded-full bg-white/85 h-8" style="--bar-i: 3;"></span>
+                    <span class="rs-bar flex-1 rounded-full bg-white h-10" style="--bar-i: 4;"></span>
+                  </div>
+                </div>
+
+                <div class="relative w-40 sm:w-48 h-44 sm:h-48 rounded-2xl overflow-hidden border shadow-2xl shrink-0 flex flex-col justify-between p-4 rs-float-2"
+                     style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                          style="background: var(--badge-bg); color: var(--badge-text);">창립멤버</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  </div>
+                  <div class="flex flex-col items-center text-center my-auto">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-lg shadow-lg mb-2"
+                         style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); color: var(--accent-text);">KT</div>
+                    <div class="text-xs font-extrabold leading-tight">Tòa soạn K-TIN</div>
+                    <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">4 Ban chuyên môn + CTV</div>
+                  </div>
+                </div>
+
+                <a href="#departments"
+                   class="rs-float-3 absolute -bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-24 p-3 rounded-2xl shadow-2xl border flex items-center gap-3 hover:scale-105 transition-transform"
+                   style="background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-subtle);">
+                  <div class="text-xs font-bold leading-tight">
+                    <div>Bút danh riêng</div>
+                    <div style="color: var(--accent-primary);">Dấu đỏ (직인)</div>
+                  </div>
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                       style="background: var(--accent-primary); color: var(--accent-text);">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DẢI LOGO 6 ĐỐI TÁC CHẠY NGANG MÀN HÌNH (ẢNH THẬT + CÙNG 1 KÍCH THƯỚC + LA CÀ DANCE ĐEN) -->
+        <section class="mb-12 rs-reveal" style="--rs-delay: 80ms;">
+          <div class="text-center text-[11px] font-bold uppercase tracking-[0.16em] mb-4" style="color: var(--text-muted);">
+            Đối tác & Đơn vị đồng hành cùng K-TIN
+          </div>
+          <div class="rs-marquee-wrap py-2">
+            <div class="rs-marquee-track">
+              ${marqueeItems.map(p => `
+                <a href="#about/partners" class="partner-logo-card" title="${escapeHtml(p.name)}">
+                  ${renderPartnerLogoHTML(p)}
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- KHỐI 2: DẢI 4 CHỈ SỐ NỔI BẬT -->
+        <section class="py-6 mb-16 border-y" style="border-color: var(--border-subtle);">
+          <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x" style="border-color: var(--border-subtle);">
+            <div class="p-4 sm:p-6 rs-reveal" style="--rs-delay: 0ms;">
+              <i data-lucide="layers" class="w-4 h-4 mb-4" style="color: var(--accent-primary);"></i>
+              <div class="text-3xl sm:text-4xl font-semibold tracking-tight mb-2" data-count-to="4" data-suffix=" Ban">4 Ban</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Ban chuyên môn vận hành theo chuẩn tòa soạn thu nhỏ</p>
+            </div>
+            <div class="p-4 sm:p-6 rs-reveal" style="--rs-delay: 80ms;">
+              <i data-lucide="share-2" class="w-4 h-4 mb-4" style="color: var(--accent-primary);"></i>
+              <div class="text-3xl sm:text-4xl font-semibold tracking-tight mb-2" data-count-to="5" data-suffix=" Kênh">5 Kênh</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Phủ sóng Facebook, Instagram, TikTok, YouTube & Threads</p>
+            </div>
+            <div class="p-4 sm:p-6 rs-reveal" style="--rs-delay: 160ms;">
+              <i data-lucide="handshake" class="w-4 h-4 mb-4" style="color: var(--accent-primary);"></i>
+              <div class="text-3xl sm:text-4xl font-semibold tracking-tight mb-2" data-count-to="6" data-suffix="+">6+</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Đối tác học thuật, doanh nghiệp & CLB tại Silla và Busan</p>
+            </div>
+            <div class="p-4 sm:p-6 rs-reveal" style="--rs-delay: 240ms;">
+              <i data-lucide="shield-check" class="w-4 h-4 mb-4" style="color: var(--accent-primary);"></i>
+              <div class="text-3xl sm:text-4xl font-semibold tracking-tight mb-2" data-count-to="100" data-suffix="%">100%</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">Tài chính công khai qua tài khoản tổ chức (단체 통장)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- KHỐI 3: 4 BAN CHUYÊN MÔN (TẦNG 2 ORG CHART) -->
+        <section class="mb-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-9 items-start rs-reveal">
+            <div class="lg:col-span-5">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">TẦNG 2 • CÁC BAN CHUYÊN MÔN</span>
+            </div>
+            <div class="lg:col-span-7">
+              <h2 class="section-heading text-3xl sm:text-4xl font-semibold leading-tight mb-3">
+                4 Ban chuyên môn nòng cốt của tòa soạn K-TIN
+              </h2>
+              <p class="text-sm leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+                Từ Bản tin Silla hàng ngày, mẹo ôn thi TOPIK, tản văn du học đến thiết kế Card News và đối ngoại doanh nghiệp — 4 Ban phối hợp nhịp nhàng cùng Mạng lưới Cộng tác viên toàn trường.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 rs-reveal-3d">
+            <div class="lg:col-span-5 p-7 sm:p-9 text-white flex flex-col justify-between shadow-xl zentara-accent-panel border"
+                 style="border-radius: var(--radius-card); border-color: var(--border-subtle);">
+              <div class="text-center mb-6">
+                <div class="text-base sm:text-lg font-semibold">4 Ban chuyên môn</div>
+                <div class="text-xs text-white/75 mt-1">Chọn từng ban để xem nhiệm vụ cốt lõi</div>
+              </div>
+
+              <div class="space-y-2.5 my-auto">
+                ${DATA.departments.map((d, idx) => {
+                  const isActive = idx === state.zentaraServiceIdx;
+                  return `
+                    <button type="button" data-service-btn="${idx}" onclick="setZentaraService(${idx})"
+                            class="w-full py-3.5 px-5 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center justify-between hover:translate-x-1"
+                            style="${isActive
+                              ? 'background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.88); color: #FFFFFF; box-shadow: 0 10px 24px -8px rgba(0,0,0,0.3);'
+                              : 'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.22); color: rgba(255,255,255,0.82);'}">
+                      <span class="truncate">${d.name}</span>
+                      <i data-lucide="${d.icon}" class="w-4 h-4 shrink-0 opacity-85"></i>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-white/80">
+                <span>+ Tầng 3: Mạng lưới CTV</span>
+                <span class="font-bold text-white">Mở rộng toàn trường</span>
+              </div>
+            </div>
+
+            <div id="serviceDetailPanel" class="lg:col-span-7 relative overflow-hidden p-6 sm:p-8 flex flex-col justify-between min-h-[380px] surface-static">
+              ${renderServicePanelHTML()}
+            </div>
+          </div>
+        </section>
+
+        <!-- KHỐI 4: ĐỒNG HÀNH CÙNG AI -->
+        <section class="mb-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 items-start rs-reveal">
+            <div class="lg:col-span-5">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">ĐỒNG HÀNH CÙNG AI</span>
+            </div>
+            <div class="lg:col-span-7">
+              <h2 class="section-heading text-3xl sm:text-4xl font-semibold leading-tight mb-3">
+                Hệ sinh thái kết nối sinh viên, CLB và doanh nghiệp tại Busan
+              </h2>
+              <p class="text-sm leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+                K-TIN là cầu nối thông tin thiết thực giữa sinh viên quốc tế tại Đại học Silla với các câu lạc bộ, tổ chức sinh viên và đối tác phúc lợi.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-6 overflow-x-auto pb-2 mb-8 border-b rs-reveal" style="border-color: var(--border-subtle);">
+            ${DATA.audiences.map((aud, idx) => {
+              const active = idx === state.zentaraAudienceIdx;
+              return `
+                <button type="button" data-aud-tab="${idx}" onclick="setZentaraAudience(${idx})"
+                        class="pb-3 text-xs sm:text-sm whitespace-nowrap transition-all border-b-2 -mb-[9px]"
+                        style="border-color: ${active ? 'var(--accent-primary)' : 'transparent'}; color: ${active ? 'var(--text-primary)' : 'var(--text-muted)'}; font-weight: ${active ? '700' : '500'};">
+                  ${aud.tab}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end rs-reveal">
+            <div class="lg:col-span-4 flex items-center gap-2.5 order-2 lg:order-1">
+              <button type="button" onclick="setZentaraAudience(state.zentaraAudienceIdx - 1)"
+                      class="w-10 h-10 rounded-full border flex items-center justify-center transition-all hover:scale-105"
+                      style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" aria-label="Nhóm trước">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="setZentaraAudience(state.zentaraAudienceIdx + 1)"
+                      class="w-10 h-10 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all"
+                      style="background: var(--accent-primary); color: var(--accent-text);" aria-label="Nhóm tiếp theo">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="lg:col-span-8 order-1 lg:order-2">
+              <div id="audienceDetailPanel">${renderAudiencePanelHTML()}</div>
+              <div class="mt-5 pl-0 sm:pl-7">
+                <div class="h-1 w-full rounded-full overflow-hidden" style="background: var(--border-subtle);">
+                  <div id="audienceProgressBar" class="h-full rounded-full transition-all duration-500"
+                       style="width: ${((state.zentaraAudienceIdx + 1) / DATA.audiences.length) * 100}%; background: var(--accent-primary);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KHỐI 5: 4 QUYỀN LỢI SINH VIÊN — FLUTED GLASS -->
+        <section class="mb-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-9 items-start rs-reveal">
+            <div class="lg:col-span-5">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--text-muted);">QUYỀN LỢI SINH VIÊN</span>
+            </div>
+            <div class="lg:col-span-7">
+              <h2 class="section-heading text-3xl sm:text-4xl font-semibold leading-tight mb-3">
+                Giá trị thực tế sinh viên nhận được khi gia nhập K-TIN
+              </h2>
+              <p class="text-sm leading-relaxed max-w-xl" style="color: var(--text-secondary);">
+                Không chỉ là hoạt động ngoại khóa, K-TIN mang lại Giấy chứng nhận có dấu đỏ (활동증명서), kho tác phẩm mang bút danh riêng và đào tạo thực chiến.
+              </p>
+            </div>
+          </div>
+
+          <div class="rs-reveal-3d relative overflow-hidden text-white grid grid-cols-1 lg:grid-cols-12 min-h-[370px] shadow-2xl border zentara-accent-panel"
+               style="border-radius: var(--radius-card); border-color: var(--border-subtle);">
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between relative z-10">
+              <div id="featureTextPanel">${renderFeatureContentHTML()}</div>
+
+              <div class="mt-8 pt-5 border-t border-white/15 flex items-center gap-2 sm:gap-3">
+                ${DATA.mission.benefits.map((f, idx) => {
+                  const active = idx === state.zentaraFeatureIdx;
+                  return `
+                    <button type="button" data-feat-btn="${idx}" onclick="setZentaraFeature(${idx})" aria-label="${f.pill}"
+                            class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all hover:scale-105"
+                            style="${active
+                              ? 'background: rgba(255,255,255,0.24); border: 1.5px solid rgba(255,255,255,0.85); transform: translateY(-2px);'
+                              : 'background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); opacity: 0.72;'}">
+                      <i data-lucide="${f.icon}" class="w-4 h-4"></i>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 relative min-h-[200px] zentara-fluted-panel p-7 sm:p-10 flex flex-col justify-between">
+              <div class="flex justify-end gap-2 relative z-10">
+                <button type="button" onclick="setZentaraFeature(state.zentaraFeatureIdx - 1)"
+                        class="w-9 h-9 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+                        style="background: var(--bg-elevated); color: var(--text-primary);" aria-label="Quyền lợi trước">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="setZentaraFeature(state.zentaraFeatureIdx + 1)"
+                        class="w-9 h-9 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+                        style="background: var(--bg-elevated); color: var(--text-primary);" aria-label="Quyền lợi tiếp theo">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="relative z-10 self-end mt-auto">
+                <div id="featureCounterChip" class="px-4 py-2.5 rounded-2xl zentara-glass-chip text-xs font-semibold">
+                  0${state.zentaraFeatureIdx + 1} / 0${DATA.mission.benefits.length} • Quyền lợi K-TIN
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KHỐI 6: KẾT QUẢ & PHẢN HỒI ĐỐI TÁC -->
+        <section class="mb-20">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-9 items-end rs-reveal">
+            <div class="lg:col-span-5">
+              <div class="text-[11px] font-bold uppercase tracking-[0.14em] mb-4" style="color: var(--text-muted);">KẾT QUẢ & PHẢN HỒI</div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="setZentaraFeedback(state.zentaraFeedbackIdx - 1)"
+                        class="w-10 h-10 rounded-full border flex items-center justify-center hover:scale-105 transition-all"
+                        style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" aria-label="Đánh giá trước">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="setZentaraFeedback(state.zentaraFeedbackIdx + 1)"
+                        class="w-10 h-10 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-all"
+                        style="background: var(--accent-primary); color: var(--accent-text);" aria-label="Đánh giá tiếp theo">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-7">
+              <h2 class="section-heading text-3xl sm:text-4xl font-semibold leading-tight">
+                Đối tác & Cộng đồng nói gì về K-TIN
+              </h2>
+            </div>
+          </div>
+
+          <div id="feedbackBentoGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 rs-reveal-3d">
+            ${renderFeedbackBentoHTML()}
+          </div>
+        </section>
+
+        <!-- KHỐI 7: BẢNG TIN & TRA CỨU TOÀN TRANG -->
+        <section>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 rs-reveal">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.14em] mb-1.5" style="color: var(--text-muted);">CẬP NHẬT MỚI NHẤT</div>
+              <h2 class="section-heading text-2xl sm:text-3xl font-semibold">Bảng tin Silla & Tra cứu toàn trang</h2>
+            </div>
+            <a href="#news" class="group text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 hover:underline" style="color: var(--accent-primary);">
+              <span>Xem tất cả bảng tin</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+            </a>
+          </div>
+
+          <!-- Thanh tìm kiếm toàn trang inline -->
+          <div class="relative mb-6 rs-reveal" style="--rs-delay: 60ms;">
+            <div class="surface-static flex items-center gap-3 px-4 sm:px-5 py-3.5 focus-within:ring-2"
+                 style="--tw-ring-color: var(--accent-primary);">
+              <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i>
+              <input id="globalSearchInput" type="text" autocomplete="off"
+                     placeholder="Tìm nhanh TOPIK, Silla, Media & Đối ngoại, YTK GLOBAL, Bút danh..."
+                     class="w-full bg-transparent text-sm focus:outline-none"
+                     style="color: var(--text-primary);" />
+              <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold border"
+                   style="border-color: var(--border-subtle); color: var(--text-muted); font-family: var(--font-mono);">/</kbd>
+              <button id="clearSearchBtn" type="button" class="hidden p-1 rounded-full hover:bg-black/5" aria-label="Xóa tìm kiếm">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Gợi ý từ khóa K-TIN -->
+            <div class="flex flex-wrap items-center gap-2 mt-3 px-1">
+              <span class="text-[11px] font-bold" style="color: var(--text-muted);">Gợi ý nhanh:</span>
+              <button type="button" onclick="applySearchChip('TOPIK', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">TOPIK</button>
+              <button type="button" onclick="applySearchChip('Silla', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">Silla</button>
+              <button type="button" onclick="applySearchChip('Card News', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">Card News</button>
+              <button type="button" onclick="applySearchChip('YTK GLOBAL', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">YTK GLOBAL</button>
+              <button type="button" onclick="applySearchChip('Bút danh', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">Bút danh</button>
+              <button type="button" onclick="applySearchChip('Cộng tác viên', false)" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors hover:opacity-85" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">Cộng tác viên</button>
+            </div>
+
+            <!-- Dropdown kết quả tức thì -->
+            <div id="globalSearchResults"
+                 class="hidden absolute left-0 right-0 top-[56px] mt-1.5 rounded-2xl border p-2 shadow-2xl z-40 max-h-80 overflow-y-auto"
+                 style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${latestNews.map((post, idx) => `
+              <article onclick="openArticleModal('${post.id}')"
+                       class="surface-card rs-tilt-card rs-reveal p-6 cursor-pointer flex flex-col justify-between group"
+                       style="--rs-delay: ${idx * 90}ms;">
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-4">
+                    <span class="px-2.5 py-1 rounded-full font-bold" style="background: var(--badge-bg); color: var(--badge-text);">${post.category}</span>
+                    <span style="color: var(--text-muted);">${post.date}</span>
+                  </div>
+                  <h3 class="font-bold text-base mb-2 leading-snug group-hover:underline">${post.title}</h3>
+                  <p class="text-xs leading-relaxed line-clamp-2" style="color: var(--text-secondary);">${post.excerpt}</p>
+                </div>
+                <div class="mt-5 pt-3 border-t text-xs font-bold flex items-center justify-between" style="border-color: var(--border-subtle); color: var(--accent-primary);">
+                  <span>Đọc chi tiết</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide"></i>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function bindHeroConsultForm() {
+      const form = document.getElementById('heroConsultForm');
+      const input = document.getElementById('heroEmailInput');
+      if (!form || !input) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Vui lòng nhập địa chỉ email hợp lệ.', 'error');
+          input.focus();
+          return;
+        }
+        showToast(`Đã ghi nhận email ${email}! Ban Điều hành K-TIN sẽ phản hồi sớm.`, 'success');
+        form.reset();
+      });
+    }
+
+    /* ========================================================================
+       10. HỆ THỐNG TÌM KIẾM TOÀN TRANG (INLINE + QUICK SEARCH MODAL)
+       ======================================================================== */
+    function buildSearchResultsHTML(rawQuery, closeQuickModal = false) {
+      const q = rawQuery.trim().toLowerCase();
+      const closeFn = closeQuickModal ? 'closeQuickSearch();' : '';
+
+      const matchedDepts = DATA.departments.filter(d => d.name.toLowerCase().includes(q) || d.tagline.toLowerCase().includes(q) || d.krName.toLowerCase().includes(q));
+      const matchedNews = DATA.news.filter(n => n.title.toLowerCase().includes(q) || n.category.toLowerCase().includes(q) || n.excerpt.toLowerCase().includes(q));
+      const matchedBoard = DATA.board.filter(b => b.name.toLowerCase().includes(q) || b.role.toLowerCase().includes(q) || b.bio.toLowerCase().includes(q));
+      const matchedPartners = DATA.partners.filter(p => p.name.toLowerCase().includes(q) || p.scope.toLowerCase().includes(q) || p.tier.toLowerCase().includes(q));
+
+      const total = matchedDepts.length + matchedNews.length + matchedBoard.length + matchedPartners.length;
+      if (total === 0) {
+        return `<div class="p-4 text-center text-sm" style="color: var(--text-muted);">Không tìm thấy kết quả cho "<strong>${escapeHtml(rawQuery)}</strong>".</div>`;
+      }
+
+      let html = '';
+      if (matchedDepts.length) {
+        html += `<div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Ban chuyên môn (${matchedDepts.length})</div>`;
+        html += matchedDepts.map(d => `
+          <button type="button" onclick="${closeFn} navigateTo('#departments/${d.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-black/5 flex items-center justify-between gap-3 transition-colors">
+            <div><div class="text-sm font-bold">${d.name}</div><div class="text-xs" style="color: var(--text-muted);">${d.krName} • ${d.staffing}</div></div>
+            <i data-lucide="arrow-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+          </button>`).join('');
+      }
+      if (matchedNews.length) {
+        html += `<div class="px-3 py-1.5 mt-1 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Bảng tin (${matchedNews.length})</div>`;
+        html += matchedNews.map(n => `
+          <button type="button" onclick="${closeFn} openArticleModal('${n.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-black/5 flex items-center justify-between gap-3 transition-colors">
+            <div><div class="text-sm font-bold">${n.title}</div><div class="text-xs" style="color: var(--text-muted);">${n.category} • ${n.date}</div></div>
+            <i data-lucide="arrow-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+          </button>`).join('');
+      }
+      if (matchedBoard.length) {
+        html += `<div class="px-3 py-1.5 mt-1 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Ban điều hành (${matchedBoard.length})</div>`;
+        html += matchedBoard.map(b => `
+          <button type="button" onclick="${closeFn} openBoardModal('${b.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-black/5 flex items-center justify-between gap-3 transition-colors">
+            <div><div class="text-sm font-bold">${b.name}</div><div class="text-xs" style="color: var(--text-muted);">${b.role}</div></div>
+            <i data-lucide="arrow-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+          </button>`).join('');
+      }
+      if (matchedPartners.length) {
+        html += `<div class="px-3 py-1.5 mt-1 text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Partner (${matchedPartners.length})</div>`;
+        html += matchedPartners.map(p => `
+          <button type="button" onclick="${closeFn} navigateTo('#about/partners')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-black/5 flex items-center justify-between gap-3 transition-colors">
+            <div><div class="text-sm font-bold">${p.name}</div><div class="text-xs" style="color: var(--text-muted);">${p.tier}</div></div>
+            <i data-lucide="arrow-right" class="w-4 h-4 opacity-60 shrink-0"></i>
+          </button>`).join('');
+      }
+      return html;
+    }
+
+    function bindHomeSearch() {
+      const input = document.getElementById('globalSearchInput');
+      const resultsBox = document.getElementById('globalSearchResults');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (!input || !resultsBox || !clearBtn) return;
+
+      const performSearch = () => {
+        const q = input.value.trim();
+        clearBtn.classList.toggle('hidden', !q);
+        if (!q) {
+          resultsBox.classList.add('hidden');
+          resultsBox.innerHTML = '';
+          return;
+        }
+        resultsBox.innerHTML = buildSearchResultsHTML(q, false);
+        resultsBox.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      };
+
+      input.addEventListener('input', performSearch);
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        performSearch();
+        input.focus();
+      });
+    }
+
+    function applySearchChip(keyword, isQuickModal = false) {
+      const input = document.getElementById(isQuickModal ? 'quickSearchInput' : 'globalSearchInput');
+      if (!input) return;
+      input.value = keyword;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    }
+
+    function openQuickSearch() {
+      const modal = document.getElementById('quickSearchModal');
+      const input = document.getElementById('quickSearchInput');
+      const results = document.getElementById('quickSearchResults');
+      if (!modal || !input || !results) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      results.innerHTML = buildSearchResultsHTML(input.value.trim() || 'Silla', true);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeQuickSearch() {
+      const modal = document.getElementById('quickSearchModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function initQuickSearchBindings() {
+      const input = document.getElementById('quickSearchInput');
+      const clearBtn = document.getElementById('quickSearchClearBtn');
+      const results = document.getElementById('quickSearchResults');
+      if (!input || !clearBtn || !results) return;
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim();
+        clearBtn.classList.toggle('hidden', !q);
+        results.innerHTML = buildSearchResultsHTML(q || 'Silla', true);
+        if (window.lucide) lucide.createIcons();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+    }
+
+    /* ========================================================================
+       11. TRANG ABOUT (#about/board | #about/mission | #about/partners)
+       ======================================================================== */
+    function renderAboutPage(activeTab) {
+      const tabLabels = { board: 'Ban điều hành', mission: 'Mục tiêu & Điều lệ', partners: 'Partner' };
+      let content = '';
+
+      if (activeTab === 'board') {
+        content = `
+          <div class="mb-6 rs-reveal">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-3" style="background: var(--badge-bg); color: var(--badge-text);">Tầng 1 • Executive & Advisory Board</span>
+            <h2 class="section-heading text-2xl font-extrabold">Ban Điều Hành & Định Hướng</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-10">
+            ${DATA.board.map((m, idx) => `
+              <article onclick="openBoardModal('${m.id}')"
+                       class="surface-card rs-tilt-card rs-reveal p-7 cursor-pointer flex flex-col justify-between group"
+                       style="--rs-delay: ${idx * 100}ms;">
+                <div>
+                  <div class="flex items-center justify-between mb-5">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-lg font-extrabold shadow-md"
+                         style="background: ${m.gradient};">${m.initials}</div>
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold" style="background: var(--badge-bg); color: var(--badge-text);">
+                      Tầng 1 • Điều hành
+                    </span>
+                  </div>
+                  <h3 class="text-xl font-extrabold group-hover:underline">${m.name}</h3>
+                  <div class="text-xs font-bold uppercase tracking-wider mt-1 mb-3" style="color: var(--accent-primary);">${m.role}</div>
+                  <p class="text-sm leading-relaxed mb-5" style="color: var(--text-secondary);">${m.bio}</p>
+                  <ul class="space-y-2 text-xs sm:text-sm mb-5" style="color: var(--text-secondary);">
+                    ${m.achievements.map(a => `<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 shrink-0" style="color: var(--accent-primary);"></i><span>${a}</span></li>`).join('')}
+                  </ul>
+                </div>
+                <div class="pt-3 border-t text-xs font-bold flex items-center justify-between" style="border-color: var(--border-subtle); color: var(--accent-primary);">
+                  <span>Xem chi tiết nhiệm vụ</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 rs-arrow-glide"></i>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <!-- Tóm tắt Tầng 2 & Tầng 3 -->
+          <div class="surface-static p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 rs-reveal">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider mb-1" style="color: var(--accent-primary);">Tầng 2 & Tầng 3 • Cơ cấu Tổ chức</div>
+              <h3 class="text-lg sm:text-xl font-extrabold mb-1">4 Ban Chuyên Môn & Mạng lưới Cộng tác viên nội dung</h3>
+              <p class="text-sm" style="color: var(--text-secondary);">Khám phá chi tiết từng Ban chuyên môn và cách tham gia Mạng lưới Cộng tác viên toàn trường.</p>
+            </div>
+            <a href="#departments" class="btn-primary px-5 py-3 text-sm inline-flex items-center gap-2 shrink-0">
+              <span>Xem 4 Ban & CTV</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        `;
+      } else if (activeTab === 'mission') {
+        content = `
+          <!-- Sứ mệnh & 2 Trụ cột -->
+          <div class="surface-static p-7 mb-6 rs-reveal">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-3" style="background: var(--badge-bg); color: var(--badge-text);">Sứ mệnh & Định hướng hoạt động</span>
+            <h2 class="section-heading text-2xl sm:text-3xl font-extrabold mb-3">"${DATA.mission.statement}"</h2>
+            <p class="text-xs sm:text-sm font-medium mb-4" style="color: var(--text-muted);">
+              <strong>Tư cách pháp lý:</strong> ${DATA.legalStatus}
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              ${DATA.mission.pillars.map((p, i) => `
+                <div class="p-5 rounded-2xl border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                  <div class="text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--accent-primary);">Trụ cột 0${i + 1}</div>
+                  <h3 class="font-extrabold text-base mb-1.5">${p.title}</h3>
+                  <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${p.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 4 Giá trị cốt lõi -->
+          <h3 class="section-heading text-xl font-extrabold mb-4 rs-reveal">4 Giá trị cốt lõi (Core Values)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-9">
+            ${DATA.mission.values.map((v, idx) => `
+              <div class="surface-card rs-tilt-card rs-reveal p-6" style="--rs-delay: ${idx * 70}ms;">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: var(--badge-bg); color: var(--badge-text);">
+                    <i data-lucide="${v.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-xs font-bold opacity-55" style="font-family: var(--font-mono);">0${idx + 1}</span>
+                </div>
+                <h4 class="font-extrabold text-sm sm:text-base mb-1.5">${v.title}</h4>
+                <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">${v.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 4 Quyền lợi của sinh viên -->
+          <h3 class="section-heading text-xl font-extrabold mb-4 rs-reveal">4 Quyền lợi của sinh viên (Student Benefits)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-9">
+            ${DATA.mission.benefits.map((b, idx) => `
+              <div class="surface-static p-6 rs-reveal flex items-start gap-4" style="--rs-delay: ${idx * 70}ms;">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: var(--badge-bg); color: var(--badge-text);">
+                  <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-base mb-1">${b.pill}</h4>
+                  <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">${b.title} ${b.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- 4 Nguyên tắc Điều lệ cơ bản -->
+          <h3 class="section-heading text-xl font-extrabold mb-4 rs-reveal">4 Nguyên tắc Điều lệ cơ bản (Charter Principles)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${DATA.mission.charter.map((c, idx) => `
+              <div class="surface-static p-6 rs-reveal" style="--rs-delay: ${idx * 80}ms;">
+                <div class="text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--accent-primary);">Nguyên tắc ${c.code}</div>
+                <h4 class="font-extrabold text-base mb-1.5">${c.title}</h4>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${c.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            ${DATA.partners.map((p, idx) => `
+              <div class="surface-card rs-tilt-card rs-reveal p-6 flex flex-col justify-between" style="--rs-delay: ${(idx % 3) * 80}ms;">
+                <div>
+                  <div class="w-full h-24 rounded-2xl bg-white border flex items-center justify-center p-4 mb-5 shadow-sm"
+                       style="border-color: var(--border-subtle);">
+                    ${renderPartnerLogoHTML(p)}
+                  </div>
+                  <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold mb-2" style="background: var(--badge-bg); color: var(--badge-text);">${p.tier}</span>
+                  <h3 class="font-extrabold text-lg mb-2">${p.name}</h3>
+                  <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">${p.scope}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="surface-static p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 rs-reveal-3d">
+            <div>
+              <h3 class="section-heading text-2xl font-extrabold mb-1.5">Trở thành đối tác của K-TIN</h3>
+              <p class="text-sm" style="color: var(--text-secondary);">Kết nối thương hiệu của bạn với cộng đồng sinh viên năng động tại Đại học Silla & TP. Busan.</p>
+            </div>
+            <button type="button" onclick="navigateTo('#contact', { contactSubject: 'Hợp tác / Partner' })"
+                    class="btn-primary px-6 py-3.5 text-sm inline-flex items-center gap-2 shrink-0">
+              <span>Gửi đề xuất hợp tác</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        ${renderBreadcrumb([{ label: 'About', href: '#about/board' }, { label: tabLabels[activeTab] }])}
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <h1 class="section-heading text-3xl sm:text-4xl font-extrabold mb-2">Về ${DATA.orgName}</h1>
+            <p class="text-sm sm:text-base" style="color: var(--text-secondary);">Ban điều hành, điều lệ hoạt động và mạng lưới 6 đối tác đồng hành tại ĐH Silla.</p>
+          </div>
+          <div class="inline-flex flex-wrap p-1.5 rounded-2xl border self-start" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            ${Object.entries(tabLabels).map(([key, label]) => `
+              <a href="#about/${key}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all"
+                 style="${activeTab === key ? 'background: var(--accent-primary); color: var(--accent-text);' : 'color: var(--text-secondary);'}">${label}</a>
+            `).join('')}
+          </div>
+        </div>
+        ${content}
+      `;
+    }
+
+    function openBoardModal(memberId) {
+      const m = DATA.board.find(b => b.id === memberId);
+      if (!m) return;
+      const modal = document.getElementById('detailModal');
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="flex items-start justify-between gap-4 pb-5 mb-6 border-b" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold shadow-lg" style="background: ${m.gradient};">${m.initials}</div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold">${m.name}</h2>
+              <div class="text-xs font-bold uppercase tracking-wider mt-0.5" style="color: var(--accent-primary);">${m.role}</div>
+            </div>
+          </div>
+          <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl" style="background: var(--bg-input);" aria-label="Đóng"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed mb-6" style="color: var(--text-secondary);">${m.bio}</p>
+        <div class="mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Trách nhiệm chính</div>
+          <ul class="space-y-2 text-sm">
+            ${m.achievements.map(a => `<li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" style="color: var(--accent-primary);"></i><span>${a}</span></li>`).join('')}
+          </ul>
+        </div>
+        <button type="button" onclick="copyText('${m.email}', 'Đã sao chép email: ${m.email}')" class="btn-primary px-5 py-3 text-sm inline-flex items-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i><span>Sao chép email: ${m.email}</span>
+        </button>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ========================================================================
+       12. TRANG BAN HOẠT ĐỘNG (#departments — 4 BAN CHUYÊN MÔN + TẦNG 3 CTV)
+       ======================================================================== */
+    function renderDepartmentsPage() {
+      const dept = DATA.departments.find(d => d.id === state.selectedDeptId) || DATA.departments[0];
+      const ctv = DATA.contributors;
+
+      return `
+        ${renderBreadcrumb([{ label: 'Ban hoạt động (4 Ban + CTV)' }])}
+        <div class="mb-8">
+          <h1 class="section-heading text-3xl sm:text-4xl font-extrabold mb-2">Cơ cấu 4 Ban Chuyên Môn & Cộng tác viên</h1>
+          <p class="text-sm sm:text-base max-w-2xl" style="color: var(--text-secondary);">Chọn từng Ban ở Tầng 2 để xem nhiệm vụ cốt lõi, cơ cấu nhân sự và sản phẩm đầu ra.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-10">
+          <div class="lg:col-span-4 space-y-2.5">
+            ${DATA.departments.map(d => {
+              const active = d.id === dept.id;
+              return `
+                <button type="button" onclick="navigateTo('#departments/${d.id}')"
+                        class="w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 hover:translate-x-1"
+                        style="background: ${active ? 'var(--bg-card-hover)' : 'var(--bg-card)'}; border-color: ${active ? 'var(--accent-primary)' : 'var(--border-subtle)'};">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                         style="background: ${active ? 'var(--accent-primary)' : 'var(--badge-bg)'}; color: ${active ? 'var(--accent-text)' : 'var(--badge-text)'};">
+                      <i data-lucide="${d.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="font-bold text-sm">${d.name}</div>
+                      <div class="text-xs mt-0.5" style="color: var(--text-muted);">${d.krName} • ${d.metricValue}</div>
+                    </div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${active ? 'opacity-100' : 'opacity-40'}"></i>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="lg:col-span-8 surface-static p-6 sm:p-8 rs-reveal-3d">
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-6 mb-6 border-b" style="border-color: var(--border-subtle);">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-md"
+                     style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));">
+                  <i data-lucide="${dept.icon}" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase mb-1"
+                        style="background: var(--badge-bg); color: var(--badge-text);">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    ${dept.krName} • ${dept.enName}
+                  </span>
+                  <h2 class="section-heading text-2xl sm:text-3xl font-extrabold">${dept.name}</h2>
+                </div>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl border text-xs" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <span class="block" style="color: var(--text-muted);">Cơ cấu nhân sự</span>
+                <span class="font-bold text-sm">${dept.staffing}</span>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base font-medium leading-relaxed mb-7" style="color: var(--text-secondary);">${dept.tagline}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+              <div class="p-5 rounded-2xl border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <h3 class="font-extrabold text-xs uppercase tracking-wider mb-3.5 flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4" style="color: var(--accent-primary);"></i> Nhiệm vụ cốt lõi
+                </h3>
+                <ul class="space-y-2.5 text-sm" style="color: var(--text-secondary);">
+                  ${dept.responsibilities.map(r => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style="background: var(--accent-primary);"></span><span>${r}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-5 rounded-2xl border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+                <h3 class="font-extrabold text-xs uppercase tracking-wider mb-3.5 flex items-center gap-2">
+                  <i data-lucide="award" class="w-4 h-4" style="color: var(--accent-primary);"></i> Sản phẩm đầu ra
+                </h3>
+                <div class="space-y-2.5">
+                  ${dept.projects.map((p, idx) => `
+                    <div class="p-3 rounded-xl border flex items-center gap-3" style="background: var(--bg-card); border-color: var(--border-subtle);">
+                      <span class="text-xs font-extrabold w-6 h-6 rounded-lg flex items-center justify-center" style="background: var(--badge-bg); color: var(--badge-text);">0${idx + 1}</span>
+                      <span class="text-sm font-bold">${p}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t" style="border-color: var(--border-subtle);">
+              <span class="text-sm" style="color: var(--text-secondary);">Sẵn sàng gia nhập <strong>${dept.name}</strong>?</span>
+              <button type="button" onclick="navigateTo('#contact', { contactSubject: 'Ứng tuyển Thành viên / CTV' })"
+                      class="btn-primary px-6 py-3 text-sm inline-flex items-center gap-2">
+                <span>Đăng ký tham gia</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TẦNG 3: MẠNG LƯỚI CỘNG TÁC VIÊN NỘI DUNG -->
+        <div class="surface-static p-7 sm:p-8 rs-reveal border-l-4" style="border-left-color: var(--accent-primary);">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase mb-3"
+                   style="background: var(--badge-bg); color: var(--badge-text);">
+                Tầng 3 • ${ctv.krTitle}
+              </div>
+              <h2 class="section-heading text-2xl font-extrabold mb-1.5">${ctv.title}</h2>
+              <div class="text-xs font-bold mb-2" style="color: var(--accent-primary);">${ctv.scale}</div>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${ctv.desc}</p>
+            </div>
+            <button type="button" onclick="navigateTo('#contact', { contactSubject: 'Gửi bài Cộng tác viên (필명)' })"
+                    class="btn-primary px-6 py-3.5 text-sm inline-flex items-center gap-2 shrink-0">
+              <span>Gửi bài cộng tác</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       13. TRANG BẢNG TIN (#news) + ARTICLE READER MODAL
+       ======================================================================== */
+    function renderNewsPage() {
+      const categories = ['Tất cả', 'Bản tin Silla', 'Học thuật & TOPIK', 'Tuyển thành viên', 'Góc chia sẻ', 'Đối tác & Ưu đãi'];
+      const filtered = DATA.news.filter(n => {
+        const matchCat = state.newsCategory === 'Tất cả' || n.category === state.newsCategory;
+        const q = state.newsQuery.trim().toLowerCase();
+        const matchQ = !q || n.title.toLowerCase().includes(q) || n.excerpt.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const featured = filtered[0];
+      const others = filtered.slice(1);
+
+      return `
+        ${renderBreadcrumb([{ label: 'Bảng tin Silla' }])}
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div>
+            <h1 class="section-heading text-3xl sm:text-4xl font-extrabold mb-2">Bảng tin K-TIN</h1>
+            <p class="text-sm sm:text-base" style="color: var(--text-secondary);">Cập nhật Bản tin Silla, mẹo ôn thi TOPIK, Góc ưu đãi sinh viên và tin tức cộng đồng tại Busan.</p>
+          </div>
+          <div class="relative w-full lg:w-80">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-60"></i>
+            <input id="newsSearchInput" type="text" value="${escapeHtml(state.newsQuery)}" placeholder="Lọc nhanh bài viết..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2"
+                   style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary); --tw-ring-color: var(--accent-primary);" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-7">
+          ${categories.map(cat => `
+            <button type="button" onclick="setNewsCategory('${cat}')"
+                    class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all"
+                    style="${state.newsCategory === cat ? 'background: var(--accent-primary); color: var(--accent-text); border-color: var(--accent-primary);' : 'background: var(--bg-input); color: var(--text-secondary); border-color: var(--border-subtle);'}">
+              ${cat}
+            </button>
+          `).join('')}
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="surface-static p-12 text-center">
+            <p class="font-bold mb-1">Không tìm thấy bài viết phù hợp</p>
+            <p class="text-sm" style="color: var(--text-muted);">Hãy thử chọn danh mục khác hoặc xóa từ khóa lọc.</p>
+          </div>
+        ` : `
+          <article onclick="openArticleModal('${featured.id}')" class="surface-card rs-reveal-3d overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-7 cursor-pointer group">
+            <div class="lg:col-span-5 min-h-[210px] p-7 flex flex-col justify-between relative overflow-hidden text-white" style="background: ${featured.coverGradient};">
+              <span class="relative z-10 self-start px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-black/30 backdrop-blur-md">Tiêu điểm • ${featured.category}</span>
+              <div class="relative z-10 text-xs font-semibold text-white/90">${featured.date} • ${featured.readTime}</div>
+            </div>
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+              <div>
+                <h2 class="section-heading text-2xl sm:text-3xl font-extrabold mb-3 group-hover:underline">${featured.title}</h2>
+                <p class="text-sm sm:text-base leading-relaxed mb-5" style="color: var(--text-secondary);">${featured.excerpt}</p>
+              </div>
+              <div class="inline-flex items-center gap-2 text-sm font-extrabold" style="color: var(--accent-primary);">
+                <span>Đọc bài viết</span><i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+              </div>
+            </div>
+          </article>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${others.map((post, idx) => `
+              <article onclick="openArticleModal('${post.id}')"
+                       class="surface-card rs-tilt-card rs-reveal overflow-hidden flex flex-col justify-between cursor-pointer group"
+                       style="--rs-delay: ${(idx % 3) * 80}ms;">
+                <div>
+                  <div class="h-32 p-4 flex items-start relative overflow-hidden" style="background: ${post.coverGradient};">
+                    <span class="relative z-10 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase bg-black/30 text-white backdrop-blur-md">${post.category}</span>
+                  </div>
+                  <div class="p-5">
+                    <div class="text-xs mb-2" style="color: var(--text-muted);">${post.date} • ${post.readTime}</div>
+                    <h3 class="font-extrabold text-base mb-2 leading-snug group-hover:underline">${post.title}</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed line-clamp-3" style="color: var(--text-secondary);">${post.excerpt}</p>
+                  </div>
+                </div>
+                <div class="px-5 pb-5 text-xs font-extrabold inline-flex items-center gap-1" style="color: var(--accent-primary);">
+                  <span>Xem chi tiết</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 rs-arrow-glide"></i>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function bindNewsFilters() {
+      const input = document.getElementById('newsSearchInput');
+      if (!input) return;
+      input.addEventListener('input', (e) => {
+        state.newsQuery = e.target.value;
+        renderCurrentRoute(false);
+        const el = document.getElementById('newsSearchInput');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
+
+    function setNewsCategory(cat) {
+      state.newsCategory = cat;
+      renderCurrentRoute(false);
+    }
+
+    function openArticleModal(articleId) {
+      const idx = DATA.news.findIndex(n => n.id === articleId);
+      if (idx === -1) return;
+      const post = DATA.news[idx];
+      const nextPost = DATA.news[(idx + 1) % DATA.news.length];
+      const modal = document.getElementById('detailModal');
+
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-3 py-1 rounded-full font-extrabold uppercase" style="background: var(--badge-bg); color: var(--badge-text);">${post.category}</span>
+            <span style="color: var(--text-muted);">${post.date} • ${post.readTime}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyText(window.location.href, 'Đã sao chép liên kết bài viết')" class="btn-outline px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i><span>Chia sẻ</span>
+            </button>
+            <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl" style="background: var(--bg-input);" aria-label="Đóng"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div class="h-36 rounded-2xl mb-5 relative overflow-hidden" style="background: ${post.coverGradient};"></div>
+        <h2 class="section-heading text-2xl sm:text-3xl font-extrabold mb-4 leading-snug">${post.title}</h2>
+        <div class="space-y-4 text-sm sm:text-base leading-relaxed mb-7" style="color: var(--text-secondary);">
+          ${post.content.map(p => `<p>${p}</p>`).join('')}
+        </div>
+        <div class="pt-5 border-t flex items-center justify-between gap-4" style="border-color: var(--border-subtle);">
+          <button type="button" onclick="closeDetailModal()" class="btn-outline px-4 py-2 text-xs">Đóng</button>
+          <button type="button" onclick="openArticleModal('${nextPost.id}')" class="btn-primary px-4 py-2 text-xs inline-flex items-center gap-1.5">
+            <span>Bài tiếp theo</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /* ========================================================================
+       14. TRANG LIÊN HỆ (#contact — ĐẦY ĐỦ 5 KÊNH MXH)
+       ======================================================================== */
+    function renderContactPage() {
+      const c = DATA.contact;
+      const subjects = ['Ứng tuyển Thành viên / CTV', 'Gửi bài Cộng tác viên (필명)', 'Hợp tác / Partner', 'Góc Ưu đãi Sinh viên', 'Khác'];
+
+      return `
+        ${renderBreadcrumb([{ label: 'Liên hệ / Contact' }])}
+        <div class="mb-8">
+          <h1 class="section-heading text-3xl sm:text-4xl font-extrabold mb-2">Liên hệ & Kết nối cùng K-TIN</h1>
+          <p class="text-sm sm:text-base max-w-2xl" style="color: var(--text-secondary);">Kết nối trực tiếp với Ban Điều hành K-TIN tại Đại học Silla để ứng tuyển thành viên, gửi bài cộng tác hoặc hợp tác đối tác.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4 rs-reveal">
+            <div class="surface-static p-6 space-y-4">
+              ${[
+                { icon: 'mail', label: 'Email chính thức', value: c.email, msg: 'Đã sao chép email K-TIN' },
+                { icon: 'map-pin', label: 'Địa chỉ hoạt động', value: c.address, msg: 'Đã sao chép địa chỉ Đại học Silla' },
+                { icon: 'clock', label: 'Giờ trực hỗ trợ', value: c.hours, msg: 'Đã sao chép giờ làm việc' }
+              ].map((item, i) => `
+                <div class="flex items-start justify-between gap-3 ${i > 0 ? 'pt-4 border-t' : ''}" style="border-color: var(--border-subtle);">
+                  <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: var(--badge-bg); color: var(--badge-text);">
+                      <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">${item.label}</div>
+                      <div class="text-sm font-semibold mt-0.5">${item.value}</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="copyText('${item.value}', '${item.msg}')" class="p-2 rounded-lg hover:bg-black/5 shrink-0" title="Sao chép">
+                    <i data-lucide="copy" class="w-4 h-4 opacity-70"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 5 Kênh Mạng Xã Hội chính thức -->
+            <div class="surface-static p-6">
+              <div class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--text-muted);">5 Kênh mạng xã hội chính thức</div>
+              <div class="space-y-2">
+                ${SOCIAL_PLATFORMS.map(s => `
+                  <button type="button" onclick="handleSocialClick('${s.id}')" class="w-full p-3 rounded-xl border flex items-center justify-between hover:bg-black/5 transition-colors" style="border-color: var(--border-subtle);">
+                    <span class="flex items-center gap-2.5 text-sm font-bold">
+                      <span style="color: var(--accent-primary);">${s.svg}</span>
+                      ${s.name}
+                    </span>
+                    <span class="text-xs" style="color: var(--text-muted);">${s.handle}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 surface-static p-6 sm:p-8 rs-reveal-3d">
+            <h2 class="section-heading text-2xl font-extrabold mb-5">Gửi tin nhắn trực tuyến</h2>
+            <form id="contactForm" class="space-y-4" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold mb-1.5" for="cfName">Họ và tên / Bút danh *</label>
+                  <input id="cfName" type="text" required placeholder="Nguyễn Văn A"
+                         class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                         style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1.5" for="cfEmail">Email liên hệ *</label>
+                  <input id="cfEmail" type="email" required placeholder="ban@email.com"
+                         class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                         style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5" for="cfSubject">Chủ đề</label>
+                <select id="cfSubject" class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                        style="background: var(--bg-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
+                  ${subjects.map(s => `<option value="${s}" ${state.contactSubject === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5" for="cfMessage">Nội dung *</label>
+                <textarea id="cfMessage" rows="5" required placeholder="Nhập nội dung bạn muốn kết nối cùng K-TIN..."
+                          class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none resize-none"
+                          style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                <span class="text-xs" style="color: var(--text-muted);">Ban Điều hành K-TIN phản hồi trong 24 giờ.</span>
+                <button type="submit" class="btn-primary px-7 py-3.5 text-sm inline-flex items-center justify-center gap-2">
+                  <i data-lucide="send" class="w-4 h-4"></i><span>Gửi yêu cầu</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindContactForm() {
+      const form = document.getElementById('contactForm');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('cfName').value.trim();
+        const email = document.getElementById('cfEmail').value.trim();
+        const message = document.getElementById('cfMessage').value.trim();
+        if (!name || !email || !message) {
+          showToast('Vui lòng điền đầy đủ các trường bắt buộc (*).', 'error');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Địa chỉ email chưa đúng định dạng.', 'error');
+          return;
+        }
+        showToast(`Cảm ơn ${name}! Yêu cầu của bạn đã được gửi tới Ban Điều hành K-TIN.`, 'success');
+        form.reset();
+      });
+    }
+
+    /* ========================================================================
+       15. TIỆN ÍCH: DRAWER, CLIPBOARD, TOAST, PHÍM TẮT
+       ======================================================================== */
+    function toggleMobileDrawer(forceClose = false) {
+      const drawer = document.getElementById('mobileDrawer');
+      if (!drawer) return;
+      if (forceClose) {
+        drawer.classList.add('hidden');
+      } else {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    function copyText(text, msg) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showToast(msg || 'Đã sao chép!', 'success');
+      } catch (err) {
+        showToast('Không thể sao chép tự động.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-2xl border text-sm font-semibold flex items-center gap-2.5 rs-panel-morph';
+      toast.style.background = type === 'error' ? '#DC2626' : '#0F172A';
+      toast.style.color = '#FFFFFF';
+      toast.style.borderColor = 'rgba(255,255,255,0.18)';
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    /* ========================================================================
+       16. KHỞI CHẠY ỨNG DỤNG
+       ======================================================================== */
+    window.addEventListener('hashchange', () => renderCurrentRoute(true));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeQuickSearch();
+        toggleMobileDrawer(true);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openQuickSearch();
+      }
+      if (e.key === '/' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openQuickSearch();
+      }
+    });
+
+    function initKtinApp() {
+      setTheme(state.theme, false);
+      renderGlobalSocialShortcuts();
+      initScrollChrome();
+      initQuickSearchBindings();
+      renderCurrentRoute(true);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initKtinApp);
+    } else {
+      initKtinApp();
+    }
+  </script>
+</body>
+</html>
